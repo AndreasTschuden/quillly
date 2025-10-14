@@ -1,0 +1,67 @@
+# ==========================
+# Node / JavaScript
+# ==========================
+ 
+# Node modules
+node_modules/
+ 
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+ 
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+ 
+# Coverage & Test
+coverage/
+*.lcov
+ 
+# Build / output
+dist/
+build/
+.out/
+.next/
+.vite/
+.turbo/
+*.tsbuildinfo
+ 
+# Environment variables
+.env
+.env.local
+.env.*.local
+ 
+# ==========================
+# IDE / Editor
+# ==========================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+ 
+# ==========================
+# OS files
+# ==========================
+.DS_Store
+Thumbs.db
+ 
+# ==========================
+# Prettier / ESLint / Linter
+# ==========================
+# Temporäre Dateien, z. B. Cache
+.cache/
+.eslintcache
+ 
+# ==========================
+# Misc / temporary
+# ==========================
+*.log
+*.tmp
+*.swp
+*.bak
+*.backup
+*.old
