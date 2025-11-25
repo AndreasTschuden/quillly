@@ -1,0 +1,145 @@
+"use client"
+
+import * as React from "react";
+import { useState } from "react";
+import { redirect } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
+import { motion, Variants } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Chrome } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import { signInUser } from '@/lib/Input-Validation';
+import { Note } from "@/components/note";
+
+interface LoginFormProps {
+  containerVariants: Variants;
+  itemVariants: Variants;
+  switchToSignup: () => void;
+}
+
+export function LoginForm({ containerVariants, itemVariants, switchToSignup }: LoginFormProps) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [loading, setLoading] = useState(false);
+
+    const handleAuthError = (error:string) => {
+      switch (error) {
+        case 'Invalid login credentials':
+          return 'E-Mail oder Passwort ist falsch.'
+        case 'User already registered':
+          return 'Diese E-Mail ist bereits registriert.'
+        case 'Email not confirmednp':
+          return 'Bitte bestätige zuerst deine E-Mail-Adresse.'
+        default:
+          return 'Ein unbekannter Fehler ist aufgetreten.'
+    }
+  }
+
+  const handleLogin = async () => {
+    setErrorMsg('');
+    setLoading(true);
+    const zodValidation = signInUser.safeParse({ email, password })
+    console.log(zodValidation);
+    if(zodValidation.success){
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setErrorMsg(handleAuthError(error.message))
+      setLoading(false)
+    }else{
+      setLoading(false)
+      redirect('/home')
+    };
+    }else{
+      setLoading(false)
+      setErrorMsg(JSON.parse(zodValidation.error.message)[0].message); // puuting out only a singular error should also work with zod declerations inside the object but everything is down rn, so i cant look it up.
+    }
+  }
+
+  const handleGoogleLogIn = async () => {
+  setLoading(true);
+  setErrorMsg('');
+
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${location.origin}/auth`,
+    },
+  });
+
+  if (error) {
+    setErrorMsg(handleAuthError(error.message));
+    setLoading(false);
+    return;
+  }
+};
+
+  
+  return (
+    <motion.div className="w-full max-w-sm" variants={containerVariants} initial="hidden" animate="visible">
+      <motion.h1 variants={itemVariants} className="text-3xl font-bold tracking-tight mb-2">
+        Welcome Back
+      </motion.h1>
+      <motion.p variants={itemVariants} className="text-muted-foreground mb-8">
+        Enter your credentials to access your account.
+      </motion.p>
+
+      <motion.div variants={itemVariants} className="grid grid-cols-1 gap-4 mb-6">
+        <Button variant="outline" onClick={handleGoogleLogIn}>
+          <Chrome className="mr-2 h-4 w-4" />
+          Google
+        </Button>
+      </motion.div>
+
+      <motion.div variants={itemVariants} className="relative mb-6">
+        <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+        </div>
+      </motion.div>
+
+      <motion.div variants={itemVariants} className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" type="email" value={email} placeholder="m@example.com" onChange={(e) => setEmail(e.target.value)} required/>
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Password</Label>
+            <a href="#" className="text-sm font-medium text-primary hover:underline">Forgot password?</a>
+          </div>
+          <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </div>
+        {errorMsg && (
+                  <div className="w-full">
+                    <Note type="error">{errorMsg}</Note>
+                  </div>
+        )}
+        <Button className="w-full" onClick={handleLogin}>{loading ? <Spinner className="size-5" /> : "Log In"}</Button>
+      </motion.div>
+
+      <motion.p variants={itemVariants} className="text-center text-sm text-muted-foreground mt-8">
+        {/* eslint-disable-next-line react/no-unescaped-entities */}
+        Don't have an account?{" "}
+        <button className="font-medium text-primary hover:underline" onClick={switchToSignup}>
+          Sign up
+        </button>
+      </motion.p>
+    </motion.div>
+  )
+}
+
+
+export function SpinnerSize() {
+  return (
+    <div className="flex items-center gap-6">
+      <Spinner className="size-3" />
+      <Spinner className="size-4" />
+      <Spinner className="size-6" />
+      <Spinner className="size-8" />
+    </div>
+  )
+}
+
