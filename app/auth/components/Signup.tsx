@@ -15,9 +15,10 @@ interface SignupFormProps {
   containerVariants: Variants;
   itemVariants: Variants;
   switchToLogin: () => void;
+  setSignUpClicked: (value: boolean) => void;
 }
 
-export function SignupForm({containerVariants, itemVariants, switchToLogin }: SignupFormProps) {
+export function SignupForm({containerVariants, itemVariants, switchToLogin , setSignUpClicked}: SignupFormProps) {
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -72,7 +73,7 @@ export function SignupForm({containerVariants, itemVariants, switchToLogin }: Si
       return;
     }
   }
-  switchToLogin();
+  setSignUpClicked(true);
 }else{
   setLoading(false);
   setErrorMsg(JSON.parse(zodValidation.error.message)[0].message); // puuting out only a singular error should also work with zod declerations inside the object but everything is down rn, so i cant look it up.
