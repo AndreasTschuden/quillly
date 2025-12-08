@@ -50,19 +50,37 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Plus } from "lucide-react";
+
+
+type Category = {
+  id: number;
+  category_name: string;
+};
+
+type CategoryPost = {
+  categories: Category;
+};
+
+type User = {
+  username: string;
+};
 
 type Post = {
-  id: any;
-  title: any;
-  content: any;
+  id: number;
+  title: string;
+  content: string;
   created_at: Date;
+  picture: string | null;
+  users: User;
+  categories_posts: CategoryPost[];
 };
 
 export default function myPosts() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTabId, setActiveTabId] = useState<number | null>(1);
-  const [activeImage, setActiveImage] = useState("no image");
+  const [activeImage, setActiveImage] = useState("");
   const router = useRouter();
 
   useEffect(() => {
@@ -74,12 +92,30 @@ export default function myPosts() {
       if (userError || !user) return;
       const { data, error } = (await supabase
         .from("posts")
-        .select("id, title, content, created_at")
+        .select(
+          `id,
+                  title,
+                  content,
+                  created_at,
+                  picture,
+                  users(username),
+                  categories_posts (
+                    categories (
+                      id,
+                      category_name
+                    )
+                  )`
+        )
         .eq("user_id", user?.id)) as any as { data: Post[]; error: any };
 
       if (error) {
         console.error(error);
       } else if (data) {
+        setActiveImage(
+          data[0]?.picture
+            ? data[0].picture
+            : "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"
+        );
         setPosts(data);
         setLoading(false);
         console.log(data);
@@ -99,12 +135,28 @@ export default function myPosts() {
     router.push(`/home/my-posts/${id}/blog`);
   };
 
-  const handleDelete = async (id: number) => {
-    const { error } = await supabase.from("posts").delete().eq("id", id);
-    console.log(error);
+  const handleDelete = async (postId: number) => {
 
-    if (error === null) {
-      let d = posts.filter((obj) => obj.id != id);
+    const { error : categories_postsError} = await supabase.from("categories_posts").delete().eq("posts_id", postId);
+      if(categories_postsError){
+        console.log("1" ,categories_postsError)
+        return;
+      }
+    const { error : commentsError} =  await supabase.from("comments").delete().eq("posts_id", postId);
+        if(commentsError){
+                console.log("2", commentsError)
+                return;
+          }
+
+    const { error : postsError } = await supabase.from("posts").delete().eq("id", postId);
+
+    if(postsError){
+                console.log("3", postsError)
+                return;
+    }
+
+    if (postsError === null) {
+      let d = posts.filter((obj) => obj.id != postId);
       setPosts(d);
     }
   };
@@ -124,7 +176,20 @@ export default function myPosts() {
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
-      ) : (
+      ) : posts.length == 0 ? <Card className="w-full max-w-md mx-auto mt-10 text-center bg-muted">
+      <CardHeader>
+        <CardTitle>No Blog Posts Yet</CardTitle>
+        <CardDescription>
+          Du hast noch keine Blog-Beiträge erstellt. Jetzt ist ein guter Zeitpunkt loszulegen!
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex justify-center mt-4">
+        <Button onClick={() => router.push("/home/create-blog")} variant="default" className="gap-2">
+          <Plus className="h-4 w-4" />
+          Create your first post
+        </Button>
+      </CardContent>
+    </Card> : (
         <div className="flex w-full flex-col gap-6 m-3">
           <Tabs defaultValue="list">
             <TabsList>
@@ -161,7 +226,9 @@ export default function myPosts() {
                               </span>
                               <span className="text-muted-foreground">•</span>
                               <span className="text-muted-foreground">
-                                Category
+                                {
+                                  post.categories_posts[0].categories.category_name
+                                }
                               </span>
                             </div>
                             <div className="mt-6 flex items-center space-x-2 md:mt-8">
@@ -211,7 +278,11 @@ export default function myPosts() {
                           <div className="order-first sm:order-last sm:col-span-5 flex justify-center">
                             <div className="aspect-[16/9] w-full max-w-md overflow-clip rounded-lg border border-border">
                               <img
-                                src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0"
+                                src={
+                                  post.picture
+                                    ? post.picture
+                                    : "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"
+                                }
                                 alt={post.title}
                                 className="h-full w-full object-cover transition-opacity duration-200 fade-in"
                               />
@@ -237,7 +308,7 @@ export default function myPosts() {
                       <Accordion
                         type="single"
                         className="w-full h-[500px] overflow-y-scroll"
-                        defaultValue={`item-${posts[0].id}`}
+                        defaultValue={`item-${posts[0]?.id ? posts[0].id : "1"}`}
                       >
                         {posts.map((post) => (
                           <AccordionItem
@@ -247,7 +318,9 @@ export default function myPosts() {
                             <AccordionTrigger
                               onClick={() => {
                                 setActiveImage(
-                                  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                                  post.picture
+                                    ? post.picture
+                                    : "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"
                                 );
                                 setActiveTabId(post.id);
                               }}
@@ -407,7 +480,8 @@ export default function myPosts() {
             </TabsContent>
           </Tabs>
         </div>
-      )}
+      )
+      }
     </>
   );
 }

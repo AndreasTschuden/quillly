@@ -15,15 +15,31 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { ThumbsUp, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+
+type Category = {
+  id: number;
+  category_name: string;
+};
+
+type CategoryPost = {
+  categories: Category;
+};
+
+type User = {
+  username: string;
+};
 
 type Post = {
   id: number;
   title: string;
   content: string;
   created_at: Date;
-  users: { username: string };
+  picture: string | null;
+  users: User;
+  categories_posts: CategoryPost[];
 };
-
+ 
 type supabaseError = {
   code: string;
   details?: unknown;
@@ -42,13 +58,27 @@ function Blog() {
 
   useEffect(() => {
     const fetchPosts = async () => {
-      const { data, error } = await supabase
-        .from('posts')
-        .select('id, title, content, created_at, users(username)') as unknown as {data: Post[], error: supabaseError};
+     const { data, error } = await supabase
+  .from("posts")
+  .select(`
+    id,
+    title,
+    content,
+    created_at,
+    picture,
+    users(username),
+    categories_posts (
+      categories (
+        id,
+        category_name
+      )
+    )
+  `) as unknown as {data: Post[], error: supabaseError};
 
       if (error) {
         console.error(error);
       } else if (data) {
+        console.log(data);
         setPosts(data);
         setLoading(false);
       }
@@ -75,10 +105,17 @@ function Blog() {
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
-      ) : (
+      ) : posts.length == 0 ? <Card className="w-full max-w-md mx-auto mt-10 text-center bg-muted">
+      <CardHeader>
+  <CardTitle>No Blog Posts Yet</CardTitle>
+  <CardDescription>
+    No blog posts have been created or published yet.
+  </CardDescription>
+</CardHeader>
+    </Card> : (
         <div className="container mx-auto flex flex-col gap-14 p-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {posts.map(({ id, title, content, created_at, users }) => (
+            {posts.map(({ id, title, content, created_at, picture , users , categories_posts}) => (
               <article
                 key={id}
                 className="flex flex-col gap-4 cursor-pointer"
@@ -86,12 +123,12 @@ function Blog() {
                 onClick={() => handleClick(id)}
               >
                 <img
-                  src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=1176&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                  src={picture ? picture : "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"}
                   alt={`Bild für den Blogbeitrag: ${title}`}
-                  className="bg-gray-200 rounded-4xl aspect-video object-cover w-full h-full"
+                  className={picture ? "bg-gray-200 rounded-4xl aspect-video object-cover w-full h-full" : "bg-gray-200 rounded-4xl aspect-video  w-full h-full"}
                 />
                 <div className="flex flex-row gap-4 items-center">
-                  <Badge>Category</Badge>
+                  <Badge>{categories_posts[0].categories.category_name}</Badge>
                   <p className="flex flex-row gap-2 text-sm items-center">
                     <span className="text-muted-foreground">By</span>{" "}
                     <Avatar className="h-6 w-6">

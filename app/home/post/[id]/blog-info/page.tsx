@@ -16,13 +16,34 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 
-type Post = {
-  id: any;
-  title: any;
-  content: any;
-  created_at: Date;
-  users: { username: string };
+type Category = {
+  id: number;
+  category_name: string;
 };
+
+type CategoryPost = {
+  categories: Category;
+};
+
+type User = {
+  username: string;
+};
+
+type Post = {
+  id: number;
+  title: string;
+  content: string;
+  created_at: Date;
+  picture: string | null;
+  users: User;
+  categories_posts: CategoryPost[];
+};
+
+type Comments = {
+  content : string;
+  user_id: {username : string};
+  created_at : Date;
+}
 
 type params = Promise<{id: number}>
 
@@ -31,7 +52,7 @@ const BlogInfo = ({params}: {params: params}) => {
 
     
     const [post, setPost] = useState<Post>();
-    const [comments, setComments] = useState<string[]>([]);
+    const [comments, setComments] = useState<Comments[]>();
     const [ownComment, setOwnComment] = useState('');
     const [commentError, setCommentError] = useState('');
     const [commentLoading, setcommentLoading] = useState(false);
@@ -42,10 +63,22 @@ const BlogInfo = ({params}: {params: params}) => {
     useEffect(() => {
         const fetchPost = async (id : number) => {
           const { data, error } = await supabase
-            .from('posts')
-            .select('id, title, content, created_at, users(username)')
-            .eq('id', id) 
-            .single() as any as {data: Post, error: any};
+                  .from("posts")
+                  .select(
+                    `       id,
+                            title,
+                            content,
+                            created_at,
+                            picture,
+                            users(username),
+                            categories_posts (
+                              categories (
+                                id,
+                                category_name
+                              )
+                            )`
+                  )
+                  .eq("id", id).single() as any as {data: Post, error: any};
 
             if(error){
                 setError(error.message)
@@ -62,31 +95,20 @@ const BlogInfo = ({params}: {params: params}) => {
  
         }
 
-        const fetchPostComments = async (id : number) => {
-            const { data, error } = await supabase
+        const fetchPostComments = async (id: number) => {
+          const { data, error } = await supabase
             .from('comments')
-            .select(
-                'content'
-            )
-            .eq('posts_id', id)
+            .select('content, user_id(username), created_at')
+            .eq('posts_id', id);
 
-            if(error){
-                setError(error.message)
-                setLoading(false);
-                console.log(error);
-            } else if (data) {
-                console.log(data);
-                const tempArr: string[] = [];
-                (data.length >= 1) ? data.forEach(obj => tempArr.push(obj.content)) : 'There are no comments yet'
-                setComments(tempArr);
-                setLoading(false);
-            } else {
-                setError('an unknown error occured');
-                setLoading(false);
-                console.log('unknown');
-            }
- 
-        }
+          if (error) {
+            setError(error.message);
+            setLoading(false);
+          } else if (data) {
+            console.log(data)
+            setComments(data as unknown as Comments[]); 
+          }
+        };
 
         fetchPostComments(parameters.id);
         fetchPost(parameters.id);
@@ -122,12 +144,20 @@ const BlogInfo = ({params}: {params: params}) => {
           console.log("Comment created:", data);
           setcommentLoading(false);
           setOwnComment("");
+          setComments(prev => [...prev as Comments[], ...data as Comments[]]);
           localStorage.removeItem("currentComment");
         }
         } else {
           setcommentLoading(false);
           setCommentError(JSON.parse(zodValidation.error.message)[0].message); 
         }
+      };
+
+      const makeDate = (created_at: Date) => {
+        const date = new Date(created_at);
+        return `${date.getUTCDate()}.${
+          date.getUTCMonth() + 1
+        }.${date.getUTCFullYear()}`;
       };
 
     return (
@@ -147,9 +177,9 @@ const BlogInfo = ({params}: {params: params}) => {
         </Empty>
       ) : (
           <div className="flex flex-col gap-4 cursor-pointer md:col-span-2 mx-40 mt-5">
-            <img className="bg-muted rounded-md h-[30%]" src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?q=80&w=1176&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
+            <img className="bg-muted rounded-md h-[25%]" src={post?.picture ? post?.picture : "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"}/>
             <div className="flex flex-row gap-4 items-center">
-              <Badge>Category</Badge>
+              <Badge>{post?.categories_posts[0]?.categories?.category_name}</Badge>
               <p className="flex flex-row gap-2 text-sm items-center">
                 <span className="text-muted-foreground">By</span>{" "}
                 <Avatar className="h-6 w-6">
@@ -163,7 +193,7 @@ const BlogInfo = ({params}: {params: params}) => {
               <h3 className="max-w-3xl text-4xl tracking-tight font-bold">
                 {post?.title}
               </h3>
-              <pre className="max-w-3xl text-muted-foreground text-base font-sans">
+              <pre className="max-w-3xl text-muted-foreground text-base font-sans break-words whitespace-pre-wrap">
                 {post?.content}
               </pre>
               <label htmlFor="content" className="sr-only">
@@ -214,11 +244,11 @@ const BlogInfo = ({params}: {params: params}) => {
 
     {loading ? (
       <Spinner />
-    ) : comments.length === 0 ? (
+    ) : !comments ? (
       <p className="text-gray-500">No comments yet. Be the first!</p>
     ) : (
       <div className="space-y-4">
-        {comments.map((c, idx) => (
+        {comments.map((comment, idx) => (
           <div
             key={idx}
             className="rounded-xl border bg-white p-4 shadow-sm flex gap-4"
@@ -230,15 +260,15 @@ const BlogInfo = ({params}: {params: params}) => {
 
             <div className="flex flex-col">
               <span className="font-medium text-sm text-gray-900">
-                User
+                {comment?.user_id?.username}
               </span>
 
               <p className="text-gray-700 mt-1">
-                {c}
+                {comment.content}
               </p>
 
               <span className="text-xs text-gray-400 mt-2">
-                Just now
+                {makeDate(comment?.created_at)}
               </span>
             </div>
           </div>
