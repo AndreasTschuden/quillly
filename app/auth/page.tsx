@@ -58,10 +58,11 @@ export default function Auth() {
         initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: "easeOut" }}>
         
         <div className="hidden lg:block"><ImageSlider images={images} interval={4000} /></div>
-        <div className="w-full h-full bg-card text-card-foreground flex flex-col items-center justify-center p-8 md:p-12">
+        <div className="w-full h-full bg-card text-card-foreground flex flex-col items-center justify-center p-8 md:p-12 overflow-y-auto">
           {signUp 
             ? signUpClicked 
-                  ? <EmailVerificationNotice switchToLogin={() => setSignUp(false)}/>
+                  ? <EmailVerificationNotice switchToLogin={() => {setSignUp(false) 
+                                                                  setSignUpClicked(false)}}/>
                   : <SignupForm containerVariants={containerVariants} itemVariants={itemVariants} switchToLogin={() => setSignUp(false)} setSignUpClicked={setSignUpClicked} />
             : <LoginForm containerVariants={containerVariants} itemVariants={itemVariants} switchToSignup={() => setSignUp(true)} />
           }
