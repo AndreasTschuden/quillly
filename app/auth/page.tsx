@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useState, useEffect } from "react";
 import { redirect} from "next/navigation";
@@ -7,7 +8,6 @@ import { ImageSlider } from "@/components/ui/image-slider";
 import { LoginForm } from "@/app/auth/components/Login";
 import { SignupForm } from "@/app/auth/components/Signup";
 import { EmailVerificationNotice } from "./components/EmailVerificationNotice";
-import { Spinner } from "@/components/ui/spinner";
 
 
 export default function Auth() {

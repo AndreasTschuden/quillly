@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import * as React from "react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { motion, Variants } from "framer-motion";
 import { Button } from "@/components/ui/button";

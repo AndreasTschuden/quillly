@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { Button } from '@/components/ui/button';
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -15,7 +14,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { ThumbsUp, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 type Category = {
   id: number;

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 import { useEffect, useState, use } from "react";
 import { supabase } from '@/lib/supabaseClient';
@@ -9,7 +10,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -175,7 +175,7 @@ const BlogInfo = ({params}: {params: params}) => {
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
-      ) : (
+      ) : (error ? 
           <div className="flex flex-col gap-4 cursor-pointer md:col-span-2 mx-40 mt-5">
             <img className="bg-muted rounded-md h-[25%]" src={post?.picture ? post?.picture : "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"}/>
             <div className="flex flex-row gap-4 items-center">
@@ -197,7 +197,10 @@ const BlogInfo = ({params}: {params: params}) => {
                 {post?.content}
               </pre>
               <label htmlFor="content" className="sr-only">
-        Commentasdasd
+                :<div className="flex-1">
+          <Note type="error">{error}</Note>
+        </div>
+        Comment
       </label>
   <div className="mt-8 flex flex-col gap-4">
 
@@ -242,7 +245,7 @@ const BlogInfo = ({params}: {params: params}) => {
   <div className="space-y-6">
     <h3 className="text-xl font-semibold">Comments</h3>
 
-    {loading ? (
+    {commentLoading ? (
       <Spinner />
     ) : !comments ? (
       <p className="text-gray-500">No comments yet. Be the first!</p>
@@ -284,7 +287,7 @@ const BlogInfo = ({params}: {params: params}) => {
 
             </div>
           </div>
-          )};
+          : "")};
         </>
         );
         }
