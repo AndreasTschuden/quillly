@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { motion, Variants } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from "@/components/ui/popover";
+import { Turnstile } from "@marsidev/react-turnstile";
 
 interface SignupFormProps {
   containerVariants: Variants;
@@ -54,6 +55,23 @@ export function SignupForm({
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPopover, setShowPopover] = useState(false);
+    const [formError, setFormError] = useState<any>(false);
+    const [turnstileToken, setTurnstileToken] = useState<any>(false);
+  
+    const onTurnstileSuccess = useCallback((token: any) => {
+      console.log("Turnstile success, token received");
+      setTurnstileToken(token);
+      setFormError(""); // Fehler entfernen, falls vorher einer da war
+    }, []);
+   
+    const onTurnstileError = useCallback(() => {
+      setFormError("Sicherheitsprüfung fehlgeschlagen. Bitte Seite neu laden.");
+    }, []);
+   
+    const onTurnstileExpire = useCallback(() => {
+      setTurnstileToken("");
+      setFormError("Sicherheitsprüfung abgelaufen. Bitte erneut bestätigen.");
+    }, []);
   const [status, setStatus] = useState<CriteriaStatus>({
     minLength: false,
     hasUppercase: false,
@@ -90,10 +108,19 @@ export function SignupForm({
         return error;
     }
   };
-  const handleSignup = async () => {
+
+  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     setErrorMsg("");
     setLoading(true);
-    console.log(password, confirmPassword);
+
+  if (!turnstileToken) {
+  setErrorMsg(formError || "CAPTCHA validation failed");
+  setLoading(false);
+  return;
+}
+
+
     const zodValidation = signupUser.safeParse({
       username,
       email,
@@ -136,11 +163,20 @@ export function SignupForm({
       setSignUpClicked(true);
     } else {
       setLoading(false);
-      setErrorMsg(JSON.parse(zodValidation.error.message)[0].message); // puuting out only a singular error should also work with zod declerations inside the object but everything is down rn, so i cant look it up.
+      setErrorMsg(JSON.parse(zodValidation.error.message)[0].message); // puting out only a singular error should also work with zod declerations inside the object but everything is down rn, so i cant look it up.
     }
   };
 
   return (
+  <form method="POST" onSubmit={handleSignup}>
+      <div>
+                 <Turnstile
+                   siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+                   onSuccess={onTurnstileSuccess}
+                   onError={onTurnstileError}    
+                   onExpire={onTurnstileExpire}  
+                 />
+      </div>
     <motion.div
       className="w-full max-w-sm"
       variants={containerVariants}
@@ -327,7 +363,7 @@ export function SignupForm({
             <Note type="error">{errorMsg}</Note>
           </div>
         )}
-        <Button className="w-full" onClick={handleSignup}>
+        <Button className="w-full" type="submit">
           {loading ? <Spinner className="size-5" /> : "Sign up"}
         </Button>
       </motion.div>
@@ -345,5 +381,6 @@ export function SignupForm({
         </button>
       </motion.p>
     </motion.div>
+    </form>
   );
 }

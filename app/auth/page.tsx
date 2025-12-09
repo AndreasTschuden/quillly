@@ -7,12 +7,14 @@ import { ImageSlider } from "@/components/ui/image-slider";
 import { LoginForm } from "@/app/auth/components/Login";
 import { SignupForm } from "@/app/auth/components/Signup";
 import { EmailVerificationNotice } from "./components/EmailVerificationNotice";
+import { Spinner } from "@/components/ui/spinner";
 
 
 export default function Auth() {
   const [session, setSession] = useState<any>(null);
   const [signUp, setSignUp] = useState(false);
   const [signUpClicked, setSignUpClicked] = useState<boolean>(false);
+
 
   const images = [
     "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&auto=format&fit=crop&q=60",
@@ -59,7 +61,8 @@ export default function Auth() {
         
         <div className="hidden lg:block"><ImageSlider images={images} interval={4000} /></div>
         <div className="w-full h-full bg-card text-card-foreground flex flex-col items-center justify-center p-8 md:p-12 overflow-y-auto">
-          {signUp 
+          {
+          signUp 
             ? signUpClicked 
                   ? <EmailVerificationNotice switchToLogin={() => {setSignUp(false) 
                                                                   setSignUpClicked(false)}}/>

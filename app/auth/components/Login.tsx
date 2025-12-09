@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { motion, Variants } from "framer-motion";
@@ -12,6 +12,8 @@ import { Chrome } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { signInUser } from '@/lib/Input-Validation';
 import { Note } from "@/components/note";
+import { Turnstile } from "@marsidev/react-turnstile";
+
 
 interface LoginFormProps {
   containerVariants: Variants;
@@ -24,6 +26,23 @@ export function LoginForm({ containerVariants, itemVariants, switchToSignup }: L
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState<any>(false);
+  const [turnstileToken, setTurnstileToken] = useState<any>("");
+
+  const onTurnstileSuccess = useCallback((token: any) => {
+    console.log("Turnstile success, token received");
+    setTurnstileToken(token);
+    setFormError(""); // Fehler entfernen, falls vorher einer da war
+  }, []);
+ 
+  const onTurnstileError = useCallback(() => {
+    setFormError("Sicherheitsprüfung fehlgeschlagen. Bitte Seite neu laden.");
+  }, []);
+ 
+  const onTurnstileExpire = useCallback(() => {
+    setTurnstileToken("");
+    setFormError("Sicherheitsprüfung abgelaufen. Bitte erneut bestätigen.");
+  }, []);
 
     const handleAuthError = (error:string) => {
       switch (error) {
@@ -38,9 +57,18 @@ export function LoginForm({ containerVariants, itemVariants, switchToSignup }: L
     }
   }
 
-  const handleLogin = async () => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     setErrorMsg('');
-    setLoading(true);
+    
+  setLoading(true);
+
+if (!turnstileToken) {
+  setErrorMsg(formError || "CAPTCHA validation failed");
+  setLoading(false);
+  return;
+}
+
     const zodValidation = signInUser.safeParse({ email, password })
     console.log(zodValidation);
     if(zodValidation.success){
@@ -54,7 +82,7 @@ export function LoginForm({ containerVariants, itemVariants, switchToSignup }: L
     };
     }else{
       setLoading(false)
-      setErrorMsg(JSON.parse(zodValidation.error.message)[0].message); // puuting out only a singular error should also work with zod declerations inside the object but everything is down rn, so i cant look it up.
+      setErrorMsg(JSON.parse(zodValidation.error.message)[0].message); // puting out only a singular error should also work with zod declerations inside the object but everything is down rn, so i cant look it up.
     }
   }
 
@@ -78,6 +106,7 @@ export function LoginForm({ containerVariants, itemVariants, switchToSignup }: L
 
   
   return (
+    <form method="POST" onSubmit={handleLogin}>
     <motion.div className="w-full max-w-sm" variants={containerVariants} initial="hidden" animate="visible">
       <motion.h1 variants={itemVariants} className="text-3xl font-bold tracking-tight mb-2">
         Welcome Back
@@ -117,7 +146,15 @@ export function LoginForm({ containerVariants, itemVariants, switchToSignup }: L
                     <Note type="error">{errorMsg}</Note>
                   </div>
         )}
-        <Button className="w-full" onClick={handleLogin}>{loading ? <Spinner className="size-5" /> : "Log In"}</Button>
+                  <div>
+                 <Turnstile
+                   siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+                   onSuccess={onTurnstileSuccess}
+                   onError={onTurnstileError}    
+                   onExpire={onTurnstileExpire}  
+                 />
+      </div>
+        <Button className="w-full">{loading ? <Spinner className="size-5" /> : "Log In"}</Button>
       </motion.div>
 
       <motion.p variants={itemVariants} className="text-center text-sm text-muted-foreground mt-8">
@@ -128,6 +165,7 @@ export function LoginForm({ containerVariants, itemVariants, switchToSignup }: L
         </button>
       </motion.p>
     </motion.div>
+    </form>
   )
 }
 
