@@ -12,7 +12,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
-import { ThumbsUp, ArrowRight, Sparkles, Divide } from "lucide-react";
+import { ThumbsUp, ArrowRight, Sparkles, X} from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   Card,
@@ -21,6 +21,8 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Note } from "@/components/note";
+import { toast } from "sonner"
+
 
 type Category = {
   id: number;
@@ -35,6 +37,10 @@ type User = {
   username: string;
 };
 
+type LikeCount = {
+  count: number;
+};
+
 type Post = {
   id: string;
   title: string;
@@ -43,6 +49,7 @@ type Post = {
   picture: string | null;
   users: User;
   categories_posts: CategoryPost[];
+  likes: LikeCount[];
 };
 
 type supabaseError = {
@@ -58,6 +65,12 @@ type Summary = {
   reply?: string;
 };
 
+type Likes = {
+  id: number;
+  posts_id: string;
+  user_id: string;
+};
+
 function Blog() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,6 +78,8 @@ function Blog() {
   const [promptLoading, setPromptLoading] = useState<boolean>(false);
   const [showSum, setShowSum] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const [likeError, setLikeError] = useState<string>("");
+  const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
   const router = useRouter();
 
   const handleClick = (id: string) => {
@@ -72,7 +87,27 @@ function Blog() {
   };
 
   useEffect(() => {
+    if (!likeError) return;
+
+   toast.error("Like failed", {
+      description: "Your like could not be saved. Please try again.",
+      action: {
+        label: "Close",
+        onClick: () => {},
+      },
+    });
+
+    setLikeError("");
+
+  }, [likeError]);
+
+  useEffect(() => {
     const fetchPosts = async () => {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
       const { data, error } = (await supabase.from("posts").select(`
     id,
     title,
@@ -85,8 +120,17 @@ function Blog() {
         id,
         category_name
       )
-    )
+    ),
+    likes(count)
   `)) as unknown as { data: Post[]; error: supabaseError };
+
+      const { data: likesData } = await supabase
+        .from("likes")
+        .select("posts_id")
+        .eq("user_id", user?.id);
+
+      setLikedPosts(new Set(likesData?.map((l) => l.posts_id)));
+      console.log(likesData);
 
       if (error) {
         console.error(error);
@@ -134,6 +178,86 @@ function Blog() {
       setPromptLoading(false);
     }
   };
+
+ const toggleLike = async (post_id: string) => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return;
+
+  const hasLiked = likedPosts.has(post_id);
+
+  setPosts(prev =>
+    prev.map(p =>
+      p.id === post_id
+        ? {
+            ...p,
+            likes: [
+              {
+                count: Math.max(
+                  0,
+                  (p.likes?.[0]?.count ?? 0) + (hasLiked ? -1 : 1)
+                ),
+              },
+            ],
+          }
+        : p
+    )
+  );
+
+  setLikedPosts(prev => {
+    const next = new Set(prev);
+    hasLiked ? next.delete(post_id) : next.add(post_id);
+    return next;
+  });
+
+  try {
+    if (hasLiked) {
+      const { error } = await supabase
+        .from("likes")
+        .delete()
+        .eq("posts_id", post_id)
+        .eq("user_id", user.id);
+
+      if (error) throw error;
+    } else {
+      const { error } = await supabase.from("likes").insert({
+        posts_id: post_id,
+        user_id: user.id,
+      });
+
+      if (error) throw error;
+    }
+  } catch (err) {
+    console.error(err);
+    setLikeError("Error");
+
+    setPosts(prev =>
+      prev.map(p =>
+        p.id === post_id
+          ? {
+              ...p,
+              likes: [
+                {
+                  count: Math.max(
+                    0,
+                    (p.likes?.[0]?.count ?? 0) + (hasLiked ? 1 : -1)
+                  ),
+                },
+              ],
+            }
+          : p
+      )
+    );
+
+    setLikedPosts(prev => {
+      const next = new Set(prev);
+      hasLiked ? next.add(post_id) : next.delete(post_id);
+      return next;
+    });
+  }
+};
 
   return (
     <>
@@ -192,7 +316,7 @@ function Blog() {
                         aria-label={`Mehr lesen zu ${sumData?.title}`}
                         onClick={() => handleClick(sumData.id!)}
                       >
-                        Mehr lesen
+                        Read Blog
                         <ArrowRight
                           className="-me-1 ms-2 opacity-60 transition-transform group-hover:translate-x-0.5"
                           size={16}
@@ -216,11 +340,11 @@ function Blog() {
                     </Button>
                     <Note type="error">{errorMsg}</Note>
                   </div>
-                )}
+                )}  
               </div>
             </div>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {posts.map(
               ({
                 id,
@@ -230,6 +354,7 @@ function Blog() {
                 picture,
                 users,
                 categories_posts,
+                likes,
               }) => (
                 <article
                   key={id}
@@ -281,25 +406,29 @@ function Blog() {
                     <div className="flex justify-start gap-2">
                       <Button
                         className="py-0 pe-0 mr-2"
-                        variant="outline"
+                        variant={"outline"}
                         aria-label={`Like Beitrag ${title}`}
+                        onClick={() => toggleLike(id)}
                       >
                         <ThumbsUp
-                          className="me-2 opacity-60"
+                          className={`me-2 ${
+                            likedPosts.has(id)
+                              ? "text-blue-600 fill-blue-600"
+                              : "text-muted-foreground"
+                          }`}
                           size={16}
                           strokeWidth={2}
-                          aria-hidden="true"
                         />
-                        Like
-                        <span className="relative ms-3 inline-flex h-full items-center justify-center rounded-full px-3 text-xs font-medium text-muted-foreground before:absolute before:inset-0 before:left-0 before:w-px before:bg-input">
-                          86
+                        {likedPosts.has(id) ? "Liked" : "Like"}
+                        <span className="relative ms-3 inline-flex h-full items-center justify-center rounded-full px-3 text-xs font-medium">
+                          {likes?.[0]?.count ?? 0}
                         </span>
                       </Button>
+
                       <div className="inline-flex rounded-3xl overflow-hidden shadow border border-gray-300">
-                        {/* Like Button */}
                         <Button
                           className="flex items-center px-4 py-2 rounded-none rounded-l-3xl"
-                          variant="default"
+                          variant="outline"
                           aria-label={`Like Beitrag ${title}`}
                           onClick={() => sendMessage(content, title, id)}
                         >
@@ -312,17 +441,15 @@ function Blog() {
                           Summarize
                         </Button>
 
-                        {/* Trennlinie */}
                         <div className="w-px bg-gray-300" />
 
-                        {/* Mehr lesen Button */}
                         <Button
                           className="flex items-center px-4 py-2 rounded-none rounded-r-3xl"
-                          variant="default"
+                          variant="outline"
                           aria-label={`Mehr lesen zu ${title}`}
                           onClick={() => handleClick(id)}
                         >
-                          Mehr lesen
+                          Read more
                           <ArrowRight
                             className="-me-1 ms-2 opacity-60 transition-transform group-hover:translate-x-0.5"
                             size={16}
