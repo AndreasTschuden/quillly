@@ -114,7 +114,11 @@ export default function myPosts() {
         setActiveImage(
           data[0]?.picture
             ? data[0].picture
-            : "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"
+            : `data:image/svg+xml;utf8,
+                      <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>
+                        <rect width='100%' height='100%' fill='%23e5e7eb'/>
+                        <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
+                      </svg>`
         );
         setPosts(data);
         setLoading(false);
@@ -277,15 +281,23 @@ export default function myPosts() {
                           </div>
                           <div className="order-first sm:order-last sm:col-span-5 flex justify-center">
                             <div className="aspect-[16/9] w-full max-w-md overflow-clip rounded-lg border border-border">
-                              <img
-                                src={
-                                  post.picture
-                                    ? post.picture
-                                    : "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"
-                                }
-                                alt={post.title}
-                                className="h-full w-full object-cover transition-opacity duration-200 fade-in"
-                              />
+                              {post.picture ? (
+                    <img
+                      src={post.picture}
+                      alt={`Bild für den Blogbeitrag: ${post.title}`}
+                      className="bg-gray-200 aspect-video object-cover w-full h-full"
+                    />
+                  ) : (
+                    <img
+                      src={`data:image/svg+xml;utf8,
+                      <svg xmlns='http://www.w3.org/2000/svg' width='400' height='225'>
+                        <rect width='100%' height='100%' fill='%23e5e7eb'/>
+                        <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
+                      </svg>`}
+                      alt="No Image uploaded"
+                      className="bg-gray-200 aspect-video w-full h-full"
+                    />
+                  )}
                             </div>
                           </div>
                         </div>
@@ -320,7 +332,11 @@ export default function myPosts() {
                                 setActiveImage(
                                   post.picture
                                     ? post.picture
-                                    : "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"
+                                    : `data:image/svg+xml;utf8,
+                      <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>
+                        <rect width='100%' height='100%' fill='%23e5e7eb'/>
+                        <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
+                      </svg>`
                                 );
                                 setActiveTabId(post.id);
                               }}
@@ -340,12 +356,12 @@ export default function myPosts() {
                               <p className="mt-3 text-muted-foreground w-xl line-clamp-5">
                                 {post.content}
                               </p>
-                              <div className="mt-4 md:hidden">
-                                <img
-                                  src={activeImage}
-                                  alt={post.title}
-                                  className="h-full max-h-80 w-full rounded-md object-cover"
-                                />
+                              <div className="mt-4 md:hidden"> 
+                                  <img
+                                    src={activeImage}
+                                    alt={`Bild für den Blogbeitrag: ${post.title}`}
+                                    className="bg-gray-200 aspect-video object-cover w-full h-full"
+                                  />
                               </div>
                               <div className="mt-6 flex items-center space-x-2 md:mt-8">
                                 <AlertDialog>
