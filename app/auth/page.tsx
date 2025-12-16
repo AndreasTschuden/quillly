@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useState, useEffect } from "react";
 import { redirect} from "next/navigation";
@@ -6,11 +7,14 @@ import { motion, Variants } from "framer-motion";
 import { ImageSlider } from "@/components/ui/image-slider";
 import { LoginForm } from "@/app/auth/components/Login";
 import { SignupForm } from "@/app/auth/components/Signup";
+import { EmailVerificationNotice } from "./components/EmailVerificationNotice";
 
 
 export default function Auth() {
   const [session, setSession] = useState<any>(null);
   const [signUp, setSignUp] = useState(false);
+  const [signUpClicked, setSignUpClicked] = useState<boolean>(false);
+
 
   const images = [
     "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&auto=format&fit=crop&q=60",
@@ -56,9 +60,13 @@ export default function Auth() {
         initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: "easeOut" }}>
         
         <div className="hidden lg:block"><ImageSlider images={images} interval={4000} /></div>
-        <div className="w-full h-full bg-card text-card-foreground flex flex-col items-center justify-center p-8 md:p-12">
-          {signUp 
-            ? <SignupForm containerVariants={containerVariants} itemVariants={itemVariants} switchToLogin={() => setSignUp(false)} />
+        <div className="w-full h-full bg-card text-card-foreground flex flex-col items-center justify-center p-8 md:p-12 overflow-y-auto">
+          {
+          signUp 
+            ? signUpClicked 
+                  ? <EmailVerificationNotice switchToLogin={() => {setSignUp(false) 
+                                                                  setSignUpClicked(false)}}/>
+                  : <SignupForm containerVariants={containerVariants} itemVariants={itemVariants} switchToLogin={() => setSignUp(false)} setSignUpClicked={setSignUpClicked} />
             : <LoginForm containerVariants={containerVariants} itemVariants={itemVariants} switchToSignup={() => setSignUp(true)} />
           }
         </div>

@@ -2,18 +2,32 @@
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabaseClient";
 import { useState, useEffect } from "react";
-import { useRouter } from 'next/navigation';
+import { useRouter } from "next/navigation";
 import React from "react";
-import { blogPost } from '@/lib/Input-Validation'
+import { blogPost } from "@/lib/Input-Validation";
 import { text } from "stream/consumers";
-import {Spinner} from "@/components/ui/spinner";
+import { Spinner } from "@/components/ui/spinner";
 import { Note } from "@/components/note";
+import { FileUpload } from "./components/FileUpload";
+
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { blogCategories } from "@/lib/blogCategories";
 
 export default function CreateBlogPage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
+  const [category, setCategory] = useState<string>("");
+  const [blogImage, setBlogImage] = useState<File | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -24,33 +38,107 @@ export default function CreateBlogPage() {
     if (currentContent) setContent(currentContent);
   }, []);
 
-  const handlePost = async () => {
+  const uploadImage = async (file: File): Promise<string | null> => {
+  if (!file) return null;
 
-    setErrorMsg('');
+  const cleanedFileName = file.name
+    .replace(/\s+/g, "-")
+    .replace(/[^a-zA-Z0-9\-\.]/g, ""); 
+
+  const filePath = `${Date.now()}_${cleanedFileName}`;
+
+  const { error } = await supabase.storage
+    .from("blog_picture")
+    .upload(filePath, file, {
+      cacheControl: "3600",
+      upsert: false,
+    });
+
+  if (error) {
+    setErrorMsg(`Upload Error:${error}`);
+    return null;
+  }
+
+  // Public URL
+  const { data } = await supabase.storage.from("blog_picture").getPublicUrl(filePath);
+  return data.publicUrl;
+};
+
+  const handlePost = async () => {
+    setErrorMsg("");
     setLoading(true);
 
-    const zodValidation = blogPost.safeParse({title, text: content});
-    if(zodValidation.success){
-
-    const user = await supabase.auth.getUser();
-    const { data, error } = await supabase
-      .from("posts")
-      .insert([{ title, content, user_id: user.data.user?.id }])
-      .select();
-
-    if (error) {
-      console.error(error);
-    } else {
-      console.log("Post created:", data);
-      setTitle("");
-      setContent("");
-      localStorage.removeItem("currentTitle");
-      localStorage.removeItem("currentContent");
-      router.push('/home');
+    let imageUrl:string | null = null
+    if(blogImage){
+      imageUrl = await uploadImage(blogImage)
+      if(imageUrl === null){
+        setErrorMsg("Fehler mein hochladen des Bildes")
+        setLoading(false);
+        return;
+      }
     }
+
+    const zodValidation = blogPost.safeParse({
+      title,
+      text: content,
+      category,
+    });
+    if (zodValidation.success) {
+      const user = await supabase.auth.getUser();
+
+      const { data: insertPostsData, error: insertPostsError } = await supabase
+        .from("posts")
+        .insert([{ title, content, user_id: user.data.user?.id , picture : imageUrl}])
+        .select();
+
+      if (insertPostsError) {
+        setErrorMsg(insertPostsError.message);
+        return;
+      }
+
+      let { data: categoryRow, error: categoriesError } = await supabase
+        .from("categories")
+        .select("*")
+        .eq("category_name", category)
+        .single();
+
+      if (categoriesError) {
+        setErrorMsg(categoriesError.message);
+        return;
+      }
+
+      if (!categoryRow) {
+        setErrorMsg("Category not found");
+        return;
+      }
+
+      const { data: insertCategoryData, error: insertCategoryError } =
+        await supabase
+          .from("categories_posts")
+          .insert([
+            {
+              categories_id: categoryRow.id,
+              posts_id: insertPostsData[0].id,
+            },
+          ])
+          .select();
+
+      if (insertCategoryError) {
+        setErrorMsg(insertCategoryError.message);
+        return;
+      } else {
+        console.log("Post created:", insertPostsData);
+        console.log("INFO:", insertCategoryData);
+        console.log("INFO:", categoryRow);
+        setTitle("");
+        setContent("");
+        localStorage.removeItem("currentTitle");
+        localStorage.removeItem("currentContent");
+        router.push("/home");
+      }
     } else {
       setLoading(false);
-      setErrorMsg(JSON.parse(zodValidation.error.message)[0].message); 
+      setErrorMsg(JSON.parse(zodValidation.error.message)[0].message);
     }
   };
 
@@ -64,26 +152,48 @@ export default function CreateBlogPage() {
 
   return (
     <div className="flex flex-1 flex-col p-5">
-      <label htmlFor="title" className="sr-only">
-        Titel
-      </label>
-      <input
-        id="title"
-        type="text"
-        placeholder="Title"
-        className="
-          w-full
-          h-20
-          text-[4rem]
-          font-bold
-          transition-none
-          focus:outline-none
-        "
-        maxLength={60}
-        value={title}
-        onBlur={handleTitleBlur}
-        onChange={(e) => setTitle(e.target.value)}
-      />
+      <div className="flex">
+        <div className="">
+          <label htmlFor="title" className="sr-only">
+            Titel
+          </label>
+          <input
+            id="title"
+            type="text"
+            placeholder="Title"
+            className="
+    w-full
+    h-20
+    text-[4rem]
+    font-bold
+    resize-none
+    overflow-hidden
+    focus:outline-none
+  "
+            maxLength={60}
+            value={title}
+            onBlur={handleTitleBlur}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <Select onValueChange={setCategory} value={category}>
+            <SelectTrigger className="w-[50%] mt-5">
+              <SelectValue placeholder="Select a Category" />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Categories</SelectLabel>
+                {blogCategories.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+        <FileUpload setBlogImage={setBlogImage}/>
+      </div>
 
       <div className="border border-gray-300 my-4"></div>
 
@@ -110,11 +220,12 @@ export default function CreateBlogPage() {
         "
         value={content}
         onBlur={handleContentBlur}
-        onChange={(e) => {setContent(e.target.value)}}
-        
+        onChange={(e) => {
+          setContent(e.target.value);
+        }}
       ></textarea>
 
-     <div className="flex items-center mt-2">
+      <div className="flex items-center mt-2">
         <Button
           className="w-40 justify-center"
           onClick={handlePost}
