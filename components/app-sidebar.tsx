@@ -106,19 +106,14 @@ export function AppSidebar({...props }) {
   ],
   navSecondary: [
     {
-      title: "Settings",
+      title: "Theme",
       url: "#",
       icon: IconSettings,
     },
     {
-      title: "Get Help",
+      title: "Contact",
       url: "#",
       icon: IconHelp,
-    },
-    {
-      title: "Search",
-      url: "#",
-      icon: IconSearch,
     },
   ],
   documents: [
