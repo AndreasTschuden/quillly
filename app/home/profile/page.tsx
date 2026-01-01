@@ -2,11 +2,12 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
 import { supabase } from "@/lib/supabaseClient";
+import { fetchAllUsers, type User } from "./actions";
 
 const Profile = () => {
 
       const [session, setSession] = useState<unknown>(null);
-      const [uder, setUser] = useState<unknown>(null);
+      const [users, setUsers] = useState<User[]>([]);
       const [loading, setLoading] = useState(true);
       console.log(session);
 
@@ -16,25 +17,36 @@ const Profile = () => {
           setSession(session ?? null);
         }); 
       }
-      const getUser = async () => {
-            const fetchPosts = async () => {
-              const { data, error } = await supabase
-                .from('users')
-                .select('username, created_at, is_deleted, email, profile_picture');
-        
-              if (error) {
-                console.error(error);
-              } else if (data) {
-                setUser(data);
-                setLoading(false);
-              }
-            };
-            getUser();
-            getSession();
-      }}, []);
+      const getUsers = async () => {
+            try {
+              // Fetch all users using Drizzle
+              const allUsers = await fetchAllUsers();
+              setUsers(allUsers);
+              setLoading(false);
+            } catch (error) {
+              console.error(error);
+              setLoading(false);
+            }
+      };
+      getUsers();
+      getSession();
+      }, []);
     
 
-  return
+  return (
+    <div className="p-8">
+      <h1>Users</h1>
+      {loading ? (
+        <p>Loading...</p>
+      ) : (
+        <ul>
+          {users.map((user) => (
+            <li key={user.id}>{user.username} ({user.email})</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 export default Profile

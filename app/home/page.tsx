@@ -22,6 +22,12 @@ import {
 } from "@/components/ui/card";
 import { Note } from "@/components/note";
 import { toast } from "sonner";
+import {
+  fetchAllPosts,
+  getUserLikedPosts,
+  toggleLike as toggleLikeAction,
+  type Post,
+} from "./actions";
 
 type Category = {
   id: number;
@@ -40,34 +46,10 @@ type LikeCount = {
   count: number;
 };
 
-type Post = {
-  id: string;
-  title: string;
-  content: string;
-  created_at: Date;
-  picture: string | null;
-  users: User;
-  categories_posts: CategoryPost[];
-  likes: LikeCount[];
-};
-
-type supabaseError = {
-  code: string;
-  details?: unknown;
-  hint?: unknown;
-  message: string;
-};
-
 type Summary = {
   id?: string;
   title?: string;
   reply?: string;
-};
-
-type Likes = {
-  id: number;
-  posts_id: string;
-  user_id: string;
 };
 
 export default function Blog() {
@@ -101,54 +83,38 @@ export default function Blog() {
 
   useEffect(() => {
     const fetchPosts = async () => {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
 
-      const { data, error } = (await supabase.from("posts").select(`
-    id,
-    title,
-    content,
-    created_at,
-    picture,
-    users(username),
-    categories_posts (
-      categories (
-        id,
-        category_name
-      )
-    ),
-    likes(count)
-  `)) as unknown as { data: Post[]; error: supabaseError };
+        // Fetch all posts using Drizzle
+        const postsData = await fetchAllPosts();
 
-      let sortedData = data.sort((a, b) => {
-        const likeA = a.likes?.[0]?.count ?? 0;
-        const likeB = b.likes?.[0]?.count ?? 0;
+        // Sort by likes count
+        let sortedData = postsData.sort((a, b) => {
+          const likeA = a.likes?.[0]?.count ?? 0;
+          const likeB = b.likes?.[0]?.count ?? 0;
+          return likeB - likeA;
+        });
 
-        return likeB - likeA;
-      });
+        // Get user's liked posts
+        if (user?.id) {
+          const userLikes = await getUserLikedPosts(user.id);
+          setLikedPosts(new Set(userLikes));
+        }
 
-      const { data: likesData } = await supabase
-        .from("likes")
-        .select("posts_id")
-        .eq("user_id", user?.id);
-
-      setLikedPosts(new Set(likesData?.map((l) => l.posts_id)));
-      console.log(likesData);
-
-      if (error) {
-        console.error(error);
-      } else if (data) {
-        console.log(data);
         setPosts(sortedData);
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching posts:", error);
         setLoading(false);
       }
     };
     fetchPosts();
   }, []);
 
-  const makeDate = (created_at: Date) => {
+  const makeDate = (created_at: string) => {
     const date = new Date(created_at);
     return `${date.getUTCDate()}.${
       date.getUTCMonth() + 1
@@ -193,6 +159,7 @@ export default function Blog() {
 
     const hasLiked = likedPosts.has(post_id);
 
+    // Optimistic update
     setPosts((prev) =>
       prev.map((p) =>
         p.id === post_id
@@ -218,26 +185,13 @@ export default function Blog() {
     });
 
     try {
-      if (hasLiked) {
-        const { error } = await supabase
-          .from("likes")
-          .delete()
-          .eq("posts_id", post_id)
-          .eq("user_id", user.id);
-
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("likes").insert({
-          posts_id: post_id,
-          user_id: user.id,
-        });
-
-        if (error) throw error;
-      }
+      // Toggle like using Drizzle
+      await toggleLikeAction(user.id, post_id);
     } catch (err) {
       console.error(err);
       setLikeError("Error");
 
+      // Revert optimistic update on error
       setPosts((prev) =>
         prev.map((p) =>
           p.id === post_id
