@@ -73,11 +73,11 @@ export default function CreateBlogPage() {
     setErrorMsg("");
     setLoading(true);
 
-    let imageUrl: string | null = null;
-    if (blogImage) {
-      imageUrl = await uploadImage(blogImage);
-      if (imageUrl === null) {
-        setErrorMsg("Fehler mein hochladen des Bildes");
+    let imageUrl:string | null = null
+    if(blogImage){
+      imageUrl = await uploadImage(blogImage)
+      if(imageUrl === null){
+        setErrorMsg("Fehler beim hochladen des Bildes")
         setLoading(false);
         return;
       }

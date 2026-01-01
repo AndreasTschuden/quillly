@@ -75,6 +75,7 @@ export function FileUpload({setBlogImage} : Props) {
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
             const file = e.target.files?.[0] ?? null;
             setBlogImage(file);
+            console.log(file);
             if (file && handleFileChange) {
             handleFileChange(e);
             }

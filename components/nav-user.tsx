@@ -1,5 +1,4 @@
 "use client"
-
 import {
   IconCreditCard,
   IconDotsVertical,
@@ -7,7 +6,7 @@ import {
   IconNotification,
   IconUserCircle,
 } from "@tabler/icons-react"
-
+import { useRouter } from "next/navigation"
 import {
   Avatar,
   AvatarFallback,
@@ -42,15 +41,17 @@ type User = {
 
 export function NavUser() {
   const { isMobile } = useSidebar()
-  const [session, setSession] = useState<any>(null);
+  const [session, setSession] = useState<unknown>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data: { session } }: { data: { session: unknown }}) => {
       setSession(session ?? null);
     }); 
   }, []);
+
+  console.log(session);
 
   useEffect(() => {
     if (!session) return;
@@ -74,6 +75,8 @@ export function NavUser() {
     getUser();
 
   }, [session]);
+
+  const router = useRouter();
 
   return (
     <SidebarMenu>
@@ -142,12 +145,12 @@ export function NavUser() {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push('/home/profile')}>
                 {loading || !session ? (
                   <Skeleton className="h-2 w-[130px]" />
                 ):(
                 <>
-                  <IconUserCircle />
+                  <IconUserCircle/>
                   Account
                   </>
                 )}
@@ -171,8 +174,8 @@ export function NavUser() {
                 ):(
                 <div className="flex items-center gap-2 w-full" onClick={async() => {
                                       setUser(null)
-                                      let { error } = await supabase.auth.signOut()
-                                      error && console.error('Error signing out:', error);
+                                      const { error } = await supabase.auth.signOut()
+                                      error && console.error('Error signing out:', error.message);
                                       setLoading(true);
               }}>
               <LogOut className="text-red-500"/>

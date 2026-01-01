@@ -42,7 +42,7 @@ export function AppSidebar({...props }) {
   navMain: [
     {
       title: "My Posts",
-      url: "#",
+      url: "/home/my-posts",
       icon: IconDashboard,
     },
     {
