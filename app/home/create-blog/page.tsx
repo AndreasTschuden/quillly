@@ -9,6 +9,11 @@ import { text } from "stream/consumers";
 import { Spinner } from "@/components/ui/spinner";
 import { Note } from "@/components/note";
 import { FileUpload } from "./components/FileUpload";
+import {
+  insertPost,
+  fetchCategoryByName,
+  insertCategoryPost,
+} from "./actions";
 
 import {
   Select,
@@ -68,11 +73,11 @@ export default function CreateBlogPage() {
     setErrorMsg("");
     setLoading(true);
 
-    let imageUrl:string | null = null
-    if(blogImage){
-      imageUrl = await uploadImage(blogImage)
-      if(imageUrl === null){
-        setErrorMsg("Fehler mein hochladen des Bildes")
+    let imageUrl: string | null = null;
+    if (blogImage) {
+      imageUrl = await uploadImage(blogImage);
+      if (imageUrl === null) {
+        setErrorMsg("Fehler mein hochladen des Bildes");
         setLoading(false);
         return;
       }
@@ -84,57 +89,40 @@ export default function CreateBlogPage() {
       category,
     });
     if (zodValidation.success) {
-      const user = await supabase.auth.getUser();
+      try {
+        const user = await supabase.auth.getUser();
 
-      const { data: insertPostsData, error: insertPostsError } = await supabase
-        .from("posts")
-        .insert([{ title, content, user_id: user.data.user?.id , picture : imageUrl}])
-        .select();
+        if (!user.data.user?.id) {
+          setErrorMsg("User not authenticated");
+          setLoading(false);
+          return;
+        }
 
-      if (insertPostsError) {
-        setErrorMsg(insertPostsError.message);
-        return;
-      }
+        // Insert post using Drizzle
+        const newPost = await insertPost(title, content, user.data.user.id, imageUrl);
 
-      let { data: categoryRow, error: categoriesError } = await supabase
-        .from("categories")
-        .select("*")
-        .eq("category_name", category)
-        .single();
+        // Get category by name
+        const categoryRow = await fetchCategoryByName(category);
 
-      if (categoriesError) {
-        setErrorMsg(categoriesError.message);
-        return;
-      }
+        if (!categoryRow) {
+          setErrorMsg("Category not found");
+          setLoading(false);
+          return;
+        }
 
-      if (!categoryRow) {
-        setErrorMsg("Category not found");
-        return;
-      }
+        // Insert category-post relationship
+        await insertCategoryPost(categoryRow.id, newPost.id);
 
-      const { data: insertCategoryData, error: insertCategoryError } =
-        await supabase
-          .from("categories_posts")
-          .insert([
-            {
-              categories_id: categoryRow.id,
-              posts_id: insertPostsData[0].id,
-            },
-          ])
-          .select();
-
-      if (insertCategoryError) {
-        setErrorMsg(insertCategoryError.message);
-        return;
-      } else {
-        console.log("Post created:", insertPostsData);
-        console.log("INFO:", insertCategoryData);
-        console.log("INFO:", categoryRow);
+        console.log("Post created:", newPost);
         setTitle("");
         setContent("");
         localStorage.removeItem("currentTitle");
         localStorage.removeItem("currentContent");
         router.push("/home");
+      } catch (err) {
+        console.error(err);
+        setErrorMsg("Error creating post");
+        setLoading(false);
       }
     } else {
       setLoading(false);

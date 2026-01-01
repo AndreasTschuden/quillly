@@ -51,6 +51,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Plus } from "lucide-react";
+import { fetchUserPosts, deletePost, type Post } from "../actions";
 
 
 type Category = {
@@ -66,102 +67,64 @@ type User = {
   username: string;
 };
 
-type Post = {
-  id: number;
-  title: string;
-  content: string;
-  created_at: Date;
-  picture: string | null;
-  users: User;
-  categories_posts: CategoryPost[];
-};
-
 export default function myPosts() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTabId, setActiveTabId] = useState<number | null>(1);
+  const [activeTabId, setActiveTabId] = useState<string | null>(null);
   const [activeImage, setActiveImage] = useState("");
   const router = useRouter();
 
   useEffect(() => {
     const fetchPosts = async () => {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-      if (userError || !user) return;
-      const { data, error } = (await supabase
-        .from("posts")
-        .select(
-          `id,
-                  title,
-                  content,
-                  created_at,
-                  picture,
-                  users(username),
-                  categories_posts (
-                    categories (
-                      id,
-                      category_name
-                    )
-                  )`
-        )
-        .eq("user_id", user?.id)) as any as { data: Post[]; error: any };
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) return;
 
-      if (error) {
-        console.error(error);
-      } else if (data) {
+        // Fetch user's posts using Drizzle
+        const userPostsData = await fetchUserPosts(user.id);
+
         setActiveImage(
-          data[0]?.picture
-            ? data[0].picture
+          userPostsData[0]?.picture
+            ? userPostsData[0].picture
             : `data:image/svg+xml;utf8,
                       <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>
                         <rect width='100%' height='100%' fill='%23e5e7eb'/>
                         <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
                       </svg>`
         );
-        setPosts(data);
+        setPosts(userPostsData);
         setLoading(false);
-        console.log(data);
+      } catch (error) {
+        console.error(error);
+        setLoading(false);
       }
     };
     fetchPosts();
   }, []);
 
-  const makeDate = (created_at: Date) => {
+  const makeDate = (created_at: string) => {
     const date = new Date(created_at);
     return `${date.getUTCDate()}.${
       date.getUTCMonth() + 1
     }.${date.getUTCFullYear()}`;
   };
 
-  const handleClick = (id: number) => {
+  const handleClick = (id: string) => {
     router.push(`/home/my-posts/${id}/blog`);
   };
 
-  const handleDelete = async (postId: number) => {
+  const handleDelete = async (postId: string) => {
+    try {
+      // Delete post and all related data using Drizzle
+      await deletePost(postId);
 
-    const { error : categories_postsError} = await supabase.from("categories_posts").delete().eq("posts_id", postId);
-      if(categories_postsError){
-        console.log("1" ,categories_postsError)
-        return;
-      }
-    const { error : commentsError} =  await supabase.from("comments").delete().eq("posts_id", postId);
-        if(commentsError){
-                console.log("2", commentsError)
-                return;
-          }
-
-    const { error : postsError } = await supabase.from("posts").delete().eq("id", postId);
-
-    if(postsError){
-                console.log("3", postsError)
-                return;
-    }
-
-    if (postsError === null) {
+      // Update local state
       let d = posts.filter((obj) => obj.id != postId);
       setPosts(d);
+    } catch (error) {
+      console.error(error);
     }
   };
 

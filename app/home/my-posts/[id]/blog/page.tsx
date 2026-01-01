@@ -6,19 +6,14 @@ import { Note } from "@/components/note";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "next/navigation";
 import { blogPost } from "@/lib/Input-Validation";
+import { fetchUserPosts, type Post } from "../../../actions";
+import { updatePost } from "./actions";
 
-type Post = {
-  id: any;
-  title: any;
-  content: any;
-  created_at: Date;
-  users: { username: string };
-};
-type params = Promise<{ id: number }>;
+type params = Promise<{ id: string }>;
 
 export default function EditBlog({ params }: { params: params }) {
 
-  const [id, setId] = useState<number>();
+  const [id, setId] = useState<string>();
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [content, setContent] = useState<string>("");
@@ -27,27 +22,29 @@ export default function EditBlog({ params }: { params: params }) {
   const parameters = use(params);
 
   useEffect(() => {
-    const fetchPost = async (id: number) => {
-      const { data, error } = (await supabase
-        .from("posts")
-        .select("id, title, content, created_at, users(username)")
-        .eq("id", id)
-        .single()) as any as { data: Post; error: any };
+    const fetchPost = async (postId: string) => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          setError("User not authenticated");
+          return;
+        }
 
-      if (error) {
-        setError(error.message);
+        const userPosts = await fetchUserPosts(user.id);
+        const post = userPosts.find((p: Post) => p.id === postId);
+
+        if (post) {
+          setContent(post.content);
+          setTitle(post.title);
+          setId(post.id);
+        } else {
+          setError("Post not found");
+        }
         setLoading(false);
-        console.log(error);
-      } else if (data) {
-        setContent(data.content);
-        setTitle(data.title);
-        setId(data.id);
-        console.log(data);
+      } catch (err) {
+        setError("Error fetching post");
         setLoading(false);
-      } else {
-        setError("an unknown error occured");
-        setLoading(false);
-        console.log("unknown");
+        console.log(err);
       }
     };
 
@@ -58,20 +55,20 @@ export default function EditBlog({ params }: { params: params }) {
     setLoading(true);
 
     const zodValidation = blogPost.safeParse({ title, text: content });
-    if (zodValidation.success) {
-      const { data, error } = await supabase
-        .from("posts")
-        .update({
-          title: title,
-          content: content,
-        })
-        .eq("id", id)
-        .select();
-
-      if (!error) router.push(`/home/my-posts`);
+    if (zodValidation.success && id) {
+      try {
+        await updatePost(id, title, content);
+        router.push(`/home/my-posts`);
+      } catch (err) {
+        setLoading(false);
+        setError("Error updating post. Please try again.");
+        console.error(err);
+      }
     } else {
       setLoading(false);
-      setError(JSON.parse(zodValidation.error.message)[0].message);
+      if (zodValidation.error) {
+        setError(JSON.parse(zodValidation.error.message)[0].message);
+      }
     }
   };
 
