@@ -17,6 +17,21 @@ export const signupUser = z.object({
     message: "Passwords don't match",
 });
 
+export const changeEmail = z.object({
+  email: z.email("Email is not valid")
+});
+
+export const changeUsername = z.object({
+  username: z.string().min(4, "The username must be at least 4 chars long").max(16, "The username cant be longer than 16 chars").regex(forbidden, "The username contains profanities")
+});
+
+export const changePassword = z.object({
+  password: z.string().regex(passwd, "Password must be: 12–128 Chars & must have ≥3 out of 4: upper-/lowercase, number, special chars & max 2 of the same chars in a row."),
+  confirmPassword: z.string(),
+}).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+});
+
 export const signInUser = z.object({
   email: z.email("Email is not valid"),
   password: z.string().regex(passwd, "This Password does not match the password rules at signup"),

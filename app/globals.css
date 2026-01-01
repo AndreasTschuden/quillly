@@ -162,6 +162,8 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
+  --color-color-destructive-foreground: var(----color-destructive-foreground);
+  --color-color-color-destructive-foreground: var(----color-color-destructive-foreground);
 }
 
 @layer base {

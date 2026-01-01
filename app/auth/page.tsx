@@ -11,7 +11,7 @@ import { EmailVerificationNotice } from "./components/EmailVerificationNotice";
 
 
 export default function Auth() {
-  const [session, setSession] = useState<any>(null);
+  const [session, setSession] = useState<unknown>(null);
   const [signUp, setSignUp] = useState(false);
   const [signUpClicked, setSignUpClicked] = useState<boolean>(false);
 

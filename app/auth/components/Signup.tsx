@@ -170,14 +170,6 @@ export function SignupForm({
 
   return (
   <form method="POST" onSubmit={handleSignup}>
-      <div>
-                 <Turnstile
-                   siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-                   onSuccess={onTurnstileSuccess}
-                   onError={onTurnstileError}    
-                   onExpire={onTurnstileExpire}  
-                 />
-      </div>
     <motion.div
       className="w-full max-w-sm"
       variants={containerVariants}
@@ -358,6 +350,15 @@ export function SignupForm({
             required
           />
         </div>
+
+        <div>
+                 <Turnstile
+                   siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+                   onSuccess={onTurnstileSuccess}
+                   onError={onTurnstileError}    
+                   onExpire={onTurnstileExpire}  
+                 />
+      </div>
 
         {errorMsg && (
           <div className="w-full">

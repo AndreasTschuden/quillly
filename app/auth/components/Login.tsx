@@ -13,7 +13,20 @@ import { Chrome } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { signInUser } from '@/lib/Input-Validation';
 import { Note } from "@/components/note";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile, TurnstileTheme } from "@marsidev/react-turnstile";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { changeEmail } from "@/lib/Input-Validation";
+import { toast } from "sonner";
 
 
 interface LoginFormProps {
@@ -29,6 +42,7 @@ export function LoginForm({ containerVariants, itemVariants, switchToSignup }: L
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState<any>(false);
   const [turnstileToken, setTurnstileToken] = useState<any>("");
+  const [resetEmail, setResetEmail] = useState<string>('');
 
   const onTurnstileSuccess = useCallback((token: any) => {
     console.log("Turnstile success, token received");
@@ -54,7 +68,7 @@ export function LoginForm({ containerVariants, itemVariants, switchToSignup }: L
         case 'Email not confirmednp':
           return 'Bitte bestätige zuerst deine E-Mail-Adresse.'
         default:
-          return 'Ein unbekannter Fehler ist aufgetreten.'
+          return 'A unknown error occured: ' + error
     }
   }
 
@@ -83,7 +97,7 @@ if (!turnstileToken) {
     };
     }else{
       setLoading(false)
-      setErrorMsg(JSON.parse(zodValidation.error.message)[0].message); // puting out only a singular error should also work with zod declerations inside the object but everything is down rn, so i cant look it up.
+      setErrorMsg(JSON.parse(zodValidation.error.message)[0].message); 
     }
   }
 
@@ -105,7 +119,45 @@ if (!turnstileToken) {
   }
 };
 
-  
+const handleForgotPassword = async (email: string,) => {
+
+const zodValidation = changeEmail.safeParse({email})
+
+if(zodValidation.success){
+  const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+  redirectTo: 'http://localhost:3000/home/profile/reset-password',
+})
+
+  if(error){
+        toast.error("Couldn't send the email", {
+      description: "Please try again later.",
+      action: {
+        label: "Close",
+        onClick: () => {},
+      },
+    });
+  }else{
+    toast("Reset Email sent succesfully", {
+                description: "Please check your Email inbox",
+                action: {
+                  label: "Close",
+                  onClick: () => {},
+          },
+    });
+  }
+}else{
+  setLoading(false)
+          toast.error(JSON.parse(zodValidation.error.message)[0].message, {
+      description: "Please try again.",
+      action: {
+        label: "Close",
+        onClick: () => {},
+      },
+    });; 
+}
+
+}
+
   return (
     <form method="POST" onSubmit={handleLogin}>
     <motion.div className="w-full max-w-sm" variants={containerVariants} initial="hidden" animate="visible">
@@ -138,7 +190,39 @@ if (!turnstileToken) {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <a href="#" className="text-sm font-medium text-primary hover:underline">Forgot password?</a>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button
+                                    variant="outline"
+                                    className="bg-blue-500 hover:bg-blue-500"
+                                    style={{ color: "white" }}
+                                  >
+                                    Forgot Password?
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                      Enter the Email from the Account
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      <Input id="resetEmail" placeholder="m@example.com" type="email" className="w-full py-2" value={resetEmail} onChange={(event) => setResetEmail(event.target.value)} />
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>
+                                      Cancel
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                      className="bg-blue-500 hover:bg-blue-800"
+                                      type="submit"
+                                      onClick={() => handleForgotPassword(resetEmail)}
+                                    >
+                                      Send Reset Email
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
           </div>
           <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </div>
@@ -152,7 +236,8 @@ if (!turnstileToken) {
                    siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
                    onSuccess={onTurnstileSuccess}
                    onError={onTurnstileError}    
-                   onExpire={onTurnstileExpire}  
+                   onExpire={onTurnstileExpire} 
+                   options={{theme:"light"}}
                  />
       </div>
         <Button className="w-full">{loading ? <Spinner className="size-5" /> : "Log In"}</Button>
