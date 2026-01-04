@@ -2,6 +2,7 @@
 
 import { db } from "@/src/db/index";
 import { posts, likes, users, categoriesPosts, categories, comments } from "@/src/db/schema";
+import { profile } from "console";
 import { eq, and } from "drizzle-orm";
 
 export type Post = {
@@ -9,9 +10,10 @@ export type Post = {
   title: string;
   content: string;
   created_at: string;
-  picture: string | null;
+  picture: string;
   users: {
     username: string;
+    profile_picture: string;
   };
   categories_posts: Array<{
     categories: {
@@ -39,6 +41,7 @@ export async function fetchAllPosts(): Promise<Post[]> {
         picture: posts.picture,
         user_id: posts.userId,
         username: users.username,
+        profile_picture: users.profilePicture,
       })
       .from(posts)
       .leftJoin(users, eq(posts.userId, users.id));
@@ -90,6 +93,7 @@ export async function fetchAllPosts(): Promise<Post[]> {
       picture: post.picture,
       users: {
         username: post.username || "Unknown",
+        profile_picture: post.profile_picture || "",
       },
       categories_posts: (postCategories[post.id] || []).map((cat) => ({
         categories: {
@@ -217,6 +221,7 @@ export async function fetchUserPosts(userId: string): Promise<Post[]> {
       picture: post.picture,
       users: {
         username: post.username || "Unknown",
+        profile_picture: post.profile_picture || "",
       },
       categories_posts: (postCategories[post.id] || []).map((cat) => ({
         categories: {

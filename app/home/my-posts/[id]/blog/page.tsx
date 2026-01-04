@@ -6,18 +6,42 @@ import { Note } from "@/components/note";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "next/navigation";
 import { blogPost } from "@/lib/Input-Validation";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { fetchUserPosts, type Post } from "../../../actions";
 import { updatePost } from "./actions";
+import { blogCategories } from "@/lib/blogCategories";
 
 type params = Promise<{ id: string }>;
+
+const fixedWidth = "w-[100%]"
+const fixedHeight = "h-64"       
 
 export default function EditBlog({ params }: { params: params }) {
 
   const [id, setId] = useState<string>();
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const [category, setCategory] = useState<string>("");
   const [content, setContent] = useState<string>("");
   const [title, setTitle] = useState<string>("");
+  const [blogImage, setBlogImage] = useState<string>("");
   const router = useRouter();
   const parameters = use(params);
 
@@ -34,9 +58,12 @@ export default function EditBlog({ params }: { params: params }) {
         const post = userPosts.find((p: Post) => p.id === postId);
 
         if (post) {
+          console.log(post);
           setContent(post.content);
           setTitle(post.title);
           setId(post.id);
+          setCategory(post.categories_posts[0].categories.category_name);
+          setBlogImage(post.picture || "");
         } else {
           setError("Post not found");
         }
@@ -54,10 +81,10 @@ export default function EditBlog({ params }: { params: params }) {
   const handleUpdate = async () => {
     setLoading(true);
 
-    const zodValidation = blogPost.safeParse({ title, text: content });
+    const zodValidation = blogPost.safeParse({ title, text: content , category});
     if (zodValidation.success && id) {
       try {
-        await updatePost(id, title, content);
+        await updatePost(id, title, content, category);
         router.push(`/home/my-posts`);
       } catch (err) {
         setLoading(false);
@@ -73,73 +100,83 @@ export default function EditBlog({ params }: { params: params }) {
   };
 
   return (
-    <div className="flex flex-1 flex-col p-5">
-      <label htmlFor="title" className="sr-only">
-        Titel
-      </label>
-      <input
-        id="title"
-        type="text"
-        placeholder="Title"
-        className="
-          w-full
-          h-20
-          text-[4rem]
-          font-bold
-          transition-none
-          focus:outline-none
-        "
-        maxLength={60}
-        value={title}
-        /* onBlur={handleTitleBlur} */
-        onChange={(e) => setTitle(e.target.value)}
-      />
+     <Card className="h-full w-full border-0 bg-transparent shadow-none p-5">
+      <CardHeader className="px-0">
+        <CardTitle>Edit your blog post</CardTitle>
+        <CardDescription>
+          You can change, category, title and content of your post here.
+        </CardDescription>
+      </CardHeader>
 
-      <div className="border border-gray-300 my-4"></div>
+      <CardContent className="space-y-6 px-0">
+        {/* Title */}
+        <Input
+          placeholder="Post title"
+          value={title}
+          maxLength={60}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            localStorage.setItem("currentTitle", e.target.value);
+          }}
+          className="text-2xl font-bold"
+        />
 
-      <label htmlFor="content" className="sr-only">
-        Inhalt
-      </label>
-      <textarea
-        id="content"
-        placeholder="Schreibe hier deinen Text..."
-        className="
-          w-full
-          h-full
-          text-base
-          font-sans
-          p-4
-          resize-none
-          border
-          border-gray-300
-          rounded-md
-          focus:outline-none
-          focus:ring-2
-          focus:ring-blue-400
-          focus:border-transparent
-        "
-        value={content}
-        /* onBlur={handleContentBlur} */
-        onChange={(e) => {
-          setContent(e.target.value);
-        }}
-      ></textarea>
+        {/* Category + Image */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-end">
+          <Select value={category} onValueChange={setCategory}>
+            <SelectTrigger className="md:w-1/2">
+              <SelectValue placeholder="Select category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Categories</SelectLabel>
+                {blogCategories.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        
+        {/* <FileUpload setBlogImage={setBlogImage} /> */}
+        {/* Blog image preview */}
+{blogImage && (
+  <div className="w-full overflow-hidden radius-picture">
+    <img
+      src={blogImage}
+      alt="Blog cover"
+      className="h-64 w-full object-cover"
+    />
+  </div>
+)}
 
-      <div className="flex items-center mt-2">
-        <Button
-          className="w-40 justify-center"
-          onClick={handleUpdate}
-          aria-describedby="statusMessage"
-        >
-          {loading ? <Spinner className="size-5" /> : "Update"}
-        </Button>
+        </div>
 
-        {error && (
-          <div className="w-96 ml-2">
-            <Note type="error">{error}</Note>
-          </div>
-        )}
-      </div>
-    </div>
+        {/* Content */}
+        <Textarea
+          placeholder="Write your blog content here..."
+          value={content}
+          onChange={(e) => {
+            setContent(e.target.value);
+            localStorage.setItem("currentContent", e.target.value);
+          }}
+          className="min-h-[40rem]"
+        />
+
+        {/* Actions */}
+        <div className="flex items-center gap-4">
+          <Button onClick={handleUpdate} disabled={loading}>
+            {loading ? <Spinner className="size-4" /> : "Update Post"}
+          </Button>
+
+          {error && (
+            <div className="flex-1">
+              <Note type="error">{error}</Note>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 };
