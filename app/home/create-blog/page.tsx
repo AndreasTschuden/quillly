@@ -197,7 +197,7 @@ export default function CreateBlogPage() {
             setContent(e.target.value);
             localStorage.setItem("currentContent", e.target.value);
           }}
-          className="min-h-[300px]"
+          className="min-h-[40rem]"
         />
 
         {/* Actions */}

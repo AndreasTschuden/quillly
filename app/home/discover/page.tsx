@@ -41,18 +41,6 @@ type Category = {
   category_name: string;
 };
 
-type CategoryPost = {
-  categories: Category;
-};
-
-type User = {
-  username: string;
-};
-
-type LikeCount = {
-  count: number;
-};
-
 type Summary = {
   id?: string;
   title?: string;
@@ -102,7 +90,8 @@ export default function Blog() {
         } = await supabase.auth.getUser();
 
         // Fetch all posts using Drizzle
-        const postsData = await fetchAllPosts();
+        const postsData = await fetchAllPosts();  
+        console.log(postsData);
 
         // Sort by likes count
         let sortedData = postsData.sort((a, b) => {
@@ -401,7 +390,7 @@ export default function Blog() {
                       <img
                         src={picture}
                         alt={`Bild für den Blogbeitrag: ${title}`}
-                        className="bg-gray-200 rounded-4xl aspect-video object-cover w-full h-full"
+                        className="bg-gray-200 radius-picture aspect-video object-cover w-full h-full"
                       />
                     ) : (
                       <img
@@ -411,7 +400,7 @@ export default function Blog() {
                         <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
                       </svg>`}
                         alt="No Image uploaded"
-                        className="bg-gray-200 rounded-4xl aspect-video w-full h-full"
+                        className="bg-gray-200 radius-picture aspect-video w-full h-full"
                       />
                     )}
                     <div className="flex flex-row gap-4 items-center">
@@ -421,7 +410,7 @@ export default function Blog() {
                       <p className="flex flex-row gap-2 text-sm items-center">
                         <span className="text-muted-foreground">By</span>{" "}
                         <Avatar className="h-6 w-6">
-                          <AvatarImage src="https://github.com/shadcn.png" />
+                          <AvatarImage src={users.profile_picture} />
                           <AvatarFallback>CN</AvatarFallback>
                         </Avatar>
                         <span>{users.username}</span>

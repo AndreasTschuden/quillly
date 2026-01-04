@@ -36,7 +36,7 @@ type User = {
   id: string;
   username: string;
   email: string;
-  avatar?: string;
+  profile_picture?: string;
 };
 
 export function NavUser() {
@@ -59,7 +59,7 @@ export function NavUser() {
     const getUser = async () => {
       const { data, error } = await supabase
         .from('users')
-        .select('id, username, email')
+        .select('id, username, email, profile_picture')
         .eq('id', session?.user?.id)
         .single();
 
@@ -97,8 +97,8 @@ export function NavUser() {
                 </div>
               ) : (
                 <>
-              <Avatar className="h-8 w-8 rounded-lg grayscale">
-                <AvatarImage src={user?.avatar} alt={user?.username} />
+              <Avatar className="h-8 w-8 rounded-4xl">
+                <AvatarImage src={user?.profile_picture} alt={user?.username} />
                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
@@ -131,8 +131,8 @@ export function NavUser() {
                 </div>
               ) : (
                 <>
-              <Avatar className="h-8 w-8 rounded-lg grayscale">
-                <AvatarImage src={user?.avatar} alt={user?.username} />
+              <Avatar className="h-8 w-8 rounded-4xl">
+                <AvatarImage src={user?.profile_picture} alt={user?.username} />
                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
