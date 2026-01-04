@@ -1,4 +1,5 @@
 "use client";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/lib/supabaseClient";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +13,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
-import { ThumbsUp, ArrowRight, Sparkles, X } from "lucide-react";
+import { ThumbsUp, ArrowRight, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   Card,
@@ -28,23 +29,6 @@ import {
   toggleLike as toggleLikeAction,
   type Post,
 } from "./actions";
-
-type Category = {
-  id: number;
-  category_name: string;
-};
-
-type CategoryPost = {
-  categories: Category;
-};
-
-type User = {
-  username: string;
-};
-
-type LikeCount = {
-  count: number;
-};
 
 type Summary = {
   id?: string;
@@ -227,23 +211,37 @@ export default function Blog() {
               <Spinner />
             </EmptyMedia>
             <EmptyTitle>Blogs are loading</EmptyTitle>
-            <EmptyDescription>
-              Please wait while we process your request. Do not refresh the
-              page.
-            </EmptyDescription>
+            <EmptyDescription>Please wait…</EmptyDescription>
           </EmptyHeader>
         </Empty>
-      ) : posts.length == 0 ? (
-        <Card className="w-full max-w-md mx-auto mt-10 text-center bg-muted">
+      ) : posts.length === 0 ? (
+        <Card className="mx-auto mt-10 max-w-md text-center">
           <CardHeader>
             <CardTitle>No Blog Posts Yet</CardTitle>
             <CardDescription>
-              No blog posts have been created or published yet.
+              No blog posts have been published.
             </CardDescription>
           </CardHeader>
         </Card>
       ) : (
-        <div className="container mx-auto flex flex-col gap-14 p-5">
+        <div className="container mx-auto flex flex-col p-5">
+          <div
+            aria-hidden
+            className="absolute inset-0 isolate contain-strict -z-10 opacity-60"
+          >
+            <div className="-rotate-45 bg-[radial-gradient(68.54%_68.72%_at_55.02%_31.46%,--theme(--color-foreground/.06)_0,hsla(0,0%,55%,.02)_50%,--theme(--color-foreground/.01)_80%)] absolute top-0 left-0 h-320 w-140 -translate-y-87.5 rounded-full" />
+            <div className="-rotate-45 bg-[radial-gradient(50%_50%_at_50%_50%,--theme(--color-foreground/.04)_0,--theme(--color-foreground/.01)_80%,transparent_100%)] absolute top-0 left-0 h-320 w-60 [translate:5%_-50%] rounded-full" />
+            <div className="-rotate-45 bg-[radial-gradient(50%_50%_at_50%_50%,--theme(--color-foreground/.04)_0,--theme(--color-foreground/.01)_80%,transparent_100%)] absolute top-0 left-0 h-320 w-60 -translate-y-87.5 rounded-full" />
+          </div>
+          <div className="space-y-1 px-4 py-8">
+            <h1 className="font-mono text-4xl font-bold tracking-wide">
+              Blog Section
+            </h1>
+            <p className="text-muted-foreground text-base">
+              Explore the latest trends and insights in the world of design and
+              technology.
+            </p>
+          </div>
           {showSum && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
               <div className="relative max-w-[70%] min-w-[20%] rounded-xl border bg-white p-4 shadow-lg">
@@ -303,7 +301,7 @@ export default function Blog() {
               </div>
             </div>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-1 gap-8">
+          <div className="grid p-4 md:grid-cols-2 lg:grid-cols-3 z-10">
             {posts.map(
               ({
                 id,
@@ -317,110 +315,75 @@ export default function Blog() {
               }) => (
                 <article
                   key={id}
-                  className="flex flex-col gap-4 cursor-pointer"
-                  aria-labelledby={`post-title-${id}`}
+                  className="group hover:bg-accent/60 active:bg-accent flex flex-col gap-2 rounded-lg p-2 duration-75"
                 >
-                  {picture ? (
-                    <img
-                      src={picture}
-                      alt={`Bild für den Blogbeitrag: ${title}`}
-                      className="bg-gray-200 rounded-4xl aspect-video object-cover w-full h-full"
-                    />
-                  ) : (
-                    <img
-                      src={`data:image/svg+xml;utf8,
-                      <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>
-                        <rect width='100%' height='100%' fill='%23e5e7eb'/>
-                        <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
-                      </svg>`}
-                      alt="No Image uploaded"
-                      className="bg-gray-200 rounded-4xl aspect-video w-full h-full"
-                    />
-                  )}
-                  <div className="flex flex-row gap-4 items-center">
-                    <Badge>
-                      {categories_posts[0].categories.category_name}
-                    </Badge>
-                    <p className="flex flex-row gap-2 text-sm items-center">
-                      <span className="text-muted-foreground">By</span>{" "}
-                      <Avatar className="h-6 w-6">
-                        <AvatarImage src="https://github.com/shadcn.png" />
-                        <AvatarFallback>CN</AvatarFallback>
-                      </Avatar>
-                      <span>{users.username}</span>
-                      <span className="text-gray-300">
-                        {makeDate(created_at)}
-                      </span>
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-2 bottom">
-                    <h3
-                      id={`post-title-${id}`}
-                      className="max-w-3xl text-3xl tracking-tight"
-                    >
+                  {/* Image */}
+                  <img
+                    src={
+                      picture ?? "https://placehold.co/640x360?text=No+Image"
+                    }
+                    alt={title}
+                    className="aspect-video w-full rounded-md object-cover transition-all duration-500 group-hover:scale-105"
+                  />
+
+                  {/* Content */}
+                  <div className="space-y-2 px-2 pb-2">
+                    {/* Meta */}
+                    <div className="text-muted-foreground flex items-center gap-2 text-[11px] sm:text-xs">
+                      <p>by {users.username}</p>
+                      <div className="bg-muted-foreground size-1 rounded-full" />
+                      <p>{makeDate(created_at)}</p>
+                      <div className="bg-muted-foreground size-1 rounded-full" />
+                      <p>{categories_posts[0].categories.category_name}</p>
+                    </div>
+
+                    {/* Title */}
+                    <h2 className="line-clamp-2 text-lg leading-5 font-semibold tracking-tight truncate">
                       {title}
-                    </h3>
-                    <p
-                      className="max-w-3xl text-muted-foreground text-base font-sans line-clamp-5"
-                      title={content}
-                    >
+                    </h2>
+
+                    {/* Description */}
+                    <p className="text-muted-foreground line-clamp-3 text-sm">
                       {content}
                     </p>
-                    <div className="flex justify-start gap-2">
+
+                    {/* Actions */}
+                    <div className="flex items-center gap-2 pt-2">
                       <Button
-                        className="py-0 pe-0 mr-2"
-                        variant={"outline"}
-                        aria-label={`Like Beitrag ${title}`}
+                        size="sm"
+                        variant="outline"
                         onClick={() => toggleLike(id)}
                       >
                         <ThumbsUp
-                          className={`me-2 ${
+                          size={14}
+                          className={
                             likedPosts.has(id)
                               ? "text-blue-600 fill-blue-600"
                               : "text-muted-foreground"
-                          }`}
-                          size={16}
-                          strokeWidth={2}
+                          }
                         />
-                        {likedPosts.has(id) ? "Liked" : "Like"}
-                        <span className="relative ms-3 inline-flex h-full items-center justify-center rounded-full px-3 text-xs font-medium">
+                        <span className="ml-2 text-xs">
                           {likes?.[0]?.count ?? 0}
                         </span>
                       </Button>
 
-                      <div className="inline-flex rounded-3xl overflow-hidden shadow border border-gray-300">
-                        <Button
-                          className="flex items-center px-4 py-2 rounded-none rounded-l-3xl"
-                          variant="outline"
-                          aria-label={`Like Beitrag ${title}`}
-                          onClick={() => sendMessage(content, title, id)}
-                        >
-                          <Sparkles
-                            size={16}
-                            strokeWidth={2}
-                            className="me-2"
-                            aria-hidden="true"
-                          />
-                          Summarize
-                        </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => sendMessage(content, title, id)}
+                      >
+                        <Sparkles size={14} className="mr-1" />
+                        Summarize
+                      </Button>
 
-                        <div className="w-px bg-gray-300" />
-
-                        <Button
-                          className="flex items-center px-4 py-2 rounded-none rounded-r-3xl"
-                          variant="outline"
-                          aria-label={`Mehr lesen zu ${title}`}
-                          onClick={() => handleClick(id)}
-                        >
-                          Read more
-                          <ArrowRight
-                            className="-me-1 ms-2 opacity-60 transition-transform group-hover:translate-x-0.5"
-                            size={16}
-                            strokeWidth={2}
-                            aria-hidden="true"
-                          />
-                        </Button>
-                      </div>
+                      <Button
+                        size="sm"
+                        className="ml-auto"
+                        onClick={() => handleClick(id)}
+                      >
+                        Read
+                        <ArrowRight size={14} className="ml-1" />
+                      </Button>
                     </div>
                   </div>
                 </article>

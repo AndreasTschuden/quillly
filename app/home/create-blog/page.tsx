@@ -4,10 +4,18 @@ import { supabase } from "@/lib/supabaseClient";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { blogPost } from "@/lib/Input-Validation";
-import { text } from "stream/consumers";
 import { Spinner } from "@/components/ui/spinner";
 import { Note } from "@/components/note";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { FileUpload } from "./components/FileUpload";
 import {
   insertPost,
@@ -139,35 +147,33 @@ export default function CreateBlogPage() {
   };
 
   return (
-    <div className="flex flex-1 flex-col p-5">
-      <div className="flex">
-        <div className="">
-          <label htmlFor="title" className="sr-only">
-            Titel
-          </label>
-          <input
-            id="title"
-            type="text"
-            placeholder="Title"
-            className="
-    w-full
-    h-20
-    text-[4rem]
-    font-bold
-    resize-none
-    overflow-hidden
-    focus:outline-none
-  "
-            maxLength={60}
-            value={title}
-            onBlur={handleTitleBlur}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <Select onValueChange={setCategory} value={category}>
-            <SelectTrigger className="w-[50%] mt-5">
-              <SelectValue placeholder="Select a Category" />
-            </SelectTrigger>
+      <Card className="h-full w-full border-0 bg-transparent shadow-none p-5">
+      <CardHeader className="px-0">
+        <CardTitle>Create a new blog post</CardTitle>
+        <CardDescription>
+          Write, categorize and publish your article.
+        </CardDescription>
+      </CardHeader>
 
+      <CardContent className="space-y-6 px-0">
+        {/* Title */}
+        <Input
+          placeholder="Post title"
+          value={title}
+          maxLength={60}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            localStorage.setItem("currentTitle", e.target.value);
+          }}
+          className="text-2xl font-bold"
+        />
+
+        {/* Category + Image */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-end">
+          <Select value={category} onValueChange={setCategory}>
+            <SelectTrigger className="md:w-1/2">
+              <SelectValue placeholder="Select category" />
+            </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 <SelectLabel>Categories</SelectLabel>
@@ -179,55 +185,34 @@ export default function CreateBlogPage() {
               </SelectGroup>
             </SelectContent>
           </Select>
+
+          <FileUpload setBlogImage={setBlogImage} />
         </div>
-        <FileUpload setBlogImage={setBlogImage}/>
-      </div>
 
-      <div className="border border-gray-300 my-4"></div>
+        {/* Content */}
+        <Textarea
+          placeholder="Write your blog content here..."
+          value={content}
+          onChange={(e) => {
+            setContent(e.target.value);
+            localStorage.setItem("currentContent", e.target.value);
+          }}
+          className="min-h-[300px]"
+        />
 
-      <label htmlFor="content" className="sr-only">
-        Inhalt
-      </label>
-      <textarea
-        id="content"
-        placeholder="Schreibe hier deinen Text..."
-        className="
-          w-full
-          h-full
-          text-base
-          font-sans
-          p-4
-          resize-none
-          border
-          border-gray-300
-          rounded-md
-          focus:outline-none
-          focus:ring-2
-          focus:ring-blue-400
-          focus:border-transparent
-        "
-        value={content}
-        onBlur={handleContentBlur}
-        onChange={(e) => {
-          setContent(e.target.value);
-        }}
-      ></textarea>
+        {/* Actions */}
+        <div className="flex items-center gap-4">
+          <Button onClick={handlePost} disabled={loading}>
+            {loading ? <Spinner className="size-4" /> : "Publish"}
+          </Button>
 
-      <div className="flex items-center mt-2">
-        <Button
-          className="w-40 justify-center"
-          onClick={handlePost}
-          aria-describedby="statusMessage"
-        >
-          {loading ? <Spinner className="size-5" /> : "Upload"}
-        </Button>
-
-        {errorMsg && (
-          <div className="w-96 ml-2">
-            <Note type="error">{errorMsg}</Note>
-          </div>
-        )}
-      </div>
-    </div>
+          {errorMsg && (
+            <div className="flex-1">
+              <Note type="error">{errorMsg}</Note>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

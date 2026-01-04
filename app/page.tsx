@@ -1,22 +1,31 @@
-"use client"
+"use client";
 
-import { Button } from '@/components/ui/button'
-import { useRouter } from 'next/navigation'
-import { Input } from '@/components/ui/input'
+import React from "react";
+import { useRouter } from "next/navigation";
+import { FinancialHero } from "@/components/ui/hero-section";
 
-export default function Page() {
-  const router = useRouter()
+// Demo component adapted for a Blog Post page with posting capability
+const BlogPostHeroDemo = () => {
 
-  const handleOnClick = () => {
-    router.push('/auth')
-  }
+  const router = useRouter();
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-4xl">
-      <p className='m-4'>Welcome to Qillly!</p>
-      <Button onClick={handleOnClick}>
-        Get Started
-      </Button>
+    <div className="w-full bg-background flex justify-center items-center px-6 py-16">
+      <FinancialHero
+        title={
+          <>
+            Discover, Read & <br />
+            <span className="text-primary">Publish Your Own Blogs</span>
+          </>
+        }
+        description="Explore insights from the community and share your own ideas by publishing blog posts directly on the platform."
+        buttonText="Get started"
+        buttonLink="/auth"
+        imageUrl1="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1974&q=80"
+        imageUrl2="https://images.unsplash.com/photo-1509021436665-8f07dbf5bf1d?auto=format&fit=crop&w=1974&q=80"
+      />
     </div>
-  )
-}
+  );
+};
+
+export default BlogPostHeroDemo;

@@ -192,13 +192,9 @@ if(zodValidation.success){
             <Label htmlFor="password">Password</Label>
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                  <Button
-                                    variant="outline"
-                                    className="bg-blue-500 hover:bg-blue-500"
-                                    style={{ color: "white" }}
-                                  >
+                                  <a href="#" className="text-sm text-primary hover:underline">
                                     Forgot Password?
-                                  </Button>
+                                  </a>
                                 </AlertDialogTrigger>
                                 <AlertDialogContent>
                                   <AlertDialogHeader>
