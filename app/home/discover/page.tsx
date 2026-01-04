@@ -14,12 +14,6 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { ThumbsUp, ArrowRight, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Note } from "@/components/note";
 import { toast } from "sonner";
 import { MultipleSelect } from "@/components/ui/multiple-select";

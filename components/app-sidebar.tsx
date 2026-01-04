@@ -32,9 +32,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { useEffect, useState } from "react"
-import { supabase } from "@/lib/supabaseClient"
-import { setLazyProp } from "next/dist/server/api-utils"
 
 export function AppSidebar({...props }) {
 
@@ -47,12 +44,12 @@ export function AppSidebar({...props }) {
     },
     {
       title: "Discover",
-      url: "#",
+      url: "/home/discover",
       icon: IconListDetails,
     },
     {
       title: "Explore",
-      url: "#",
+      url: "/home",
       icon: IconChartBar,
     },
   ],
