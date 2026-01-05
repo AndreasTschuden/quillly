@@ -35,15 +35,15 @@ export default function ResetPassword () {
         confirm_password: ""
     });
 
-useEffect(() => {
-    const getSession = async () => {
-        await supabase.auth.onAuthStateChange((event, session) => {
-    if (event === 'PASSWORD_RECOVERY') {
-        setSession(session)
-        setIsRecovery(true)
-    }
-    })
-};
+    useEffect(() => {
+        const getSession = async () => {
+            await supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+            setSession(session)
+            setIsRecovery(true)
+        }
+        })  
+    };
         
             getSession();
           }, []);

@@ -109,7 +109,7 @@ export function AppSidebar({...props }) {
     },
     {
       title: "Contact",
-      url: "#",
+      url: "/home/contact",
       icon: IconHelp,
     },
   ],

@@ -117,7 +117,7 @@ export async function fetchPostComments(postId: string): Promise<Comment[]> {
 
 /**
  * Insert a new comment
- */
+*/
 export async function insertComment(
   postId: string,
   userId: string,

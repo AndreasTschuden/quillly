@@ -49,3 +49,10 @@ export const blogComment = z.object({
   text: z.string().min(5, "The text must be at least 5 chars long").max(100, "The text cant be more than 100 chars long").regex(forbidden,"The Comment contains profanities")
 }) 
 
+export const contactForm = z.object({
+  name: z.string().min(5, "The text must be at least 5 chars long").max(16, "The text cant be more than 40 chars long").regex(forbidden,"The Comment contains profanities"),
+  email: z.email("Email is not valid"),
+  message: z.string().min(20, "The text must be at least 20 chars long").max(500, "The text cant be more than 500 chars long").regex(forbidden,"The Comment contains profanities")
+}) 
+
+
