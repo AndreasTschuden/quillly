@@ -110,7 +110,7 @@ export const FinancialHero = ({
             {description}
           </motion.p>
           <motion.div variants={itemVariants} className="mt-8">
-            <a href={buttonLink} target="_blank" rel="noopener noreferrer">
+            <a href={buttonLink} rel="noopener noreferrer">
               <Button size="lg" className="h-12 px-8 text-base" onClick={onButtonClick}>
                 {buttonText}
                 <ArrowRight className="ml-2 h-5 w-5" />

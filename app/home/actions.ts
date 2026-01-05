@@ -137,6 +137,7 @@ export async function getUserLikedPosts(userId: string): Promise<string[]> {
 /**
  * Toggle like for a post (insert if not exists, delete if exists)
  */
+
 export async function toggleLike(
   userId: string,
   postId: string
