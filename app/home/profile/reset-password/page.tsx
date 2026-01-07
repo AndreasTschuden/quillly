@@ -28,22 +28,24 @@ export default function ResetPassword () {
     const [loading, setLoading] = useState(true);
     const [session, setSession] = useState<session | null>(null);
     const [errorMsg, setErrorMsg] = useState(null);
-    const [isRecovery,setIsRecovery] = useState(false);
+    const [isRecovery,setIsRecovery] = useState(true);  /* should be false */
     
     const [input, setInput] = useState<input>({
         new_password: "",
         confirm_password: ""
     });
 
-    useEffect(() => {
-        const getSession = async () => {
-            await supabase.auth.onAuthStateChange((event, session) => {
-        if (event === 'PASSWORD_RECOVERY') {
-            setSession(session)
-            setIsRecovery(true)
-        }
-        })  
-    };
+useEffect(() => {
+    const getSession = async () => {
+        await supabase.auth.onAuthStateChange((event, session) => {
+
+        console.log(event)
+    // if (event === 'PASSWORD_RECOVERY') {
+        setSession(session)
+    //     setIsRecovery(true)
+    // }
+    })
+};
         
             getSession();
           }, []);
