@@ -175,6 +175,7 @@ export function NavUser() {
                 <div className="flex items-center gap-2 w-full" onClick={async() => {
                                       setUser(null)
                                       const { error } = await supabase.auth.signOut()
+                                      error ? "" : router.push('/auth')
                                       error && console.error('Error signing out:', error.message);
                                       setLoading(true);
               }}>

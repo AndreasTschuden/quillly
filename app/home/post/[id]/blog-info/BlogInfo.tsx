@@ -27,6 +27,17 @@ type Props = {
   id: string;
 };
 
+type Session = {
+  session:{
+    user: {
+      id: string;
+      email: string;
+      app_metadata: { provider: string };
+      user_metadata: { avatar_url?: string };
+    };
+  };
+};
+
 const BlogInfo = ({ id }: Props) => {
   
   const [post, setPost] = useState<Post>();
@@ -111,6 +122,8 @@ const BlogInfo = ({ id }: Props) => {
     const date = new Date(created_at);
     return `${date.getUTCDate()}.${date.getUTCMonth() + 1}.${date.getUTCFullYear()}`;
   };
+
+  console.log(post)
 
   if (loading) {
     return (
@@ -197,8 +210,8 @@ const BlogInfo = ({ id }: Props) => {
                   className="rounded-xl border bg-white p-4 shadow-sm flex gap-4"
                 >
                   <Avatar className="h-10 w-10">
-                    <AvatarImage src="https://github.com/shadcn.png" />
-                    <AvatarFallback>U</AvatarFallback>
+                    <AvatarImage src={''  } />
+                    <AvatarFallback>QU</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col">
                     <span className="font-medium text-sm text-gray-900">

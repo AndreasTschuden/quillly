@@ -85,10 +85,10 @@ if (!turnstileToken) {
 }
 
     const zodValidation = signInUser.safeParse({ email, password })
-    console.log(zodValidation);
     if(zodValidation.success){
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
+      console.error(error); 
       setErrorMsg(handleAuthError(error.message))
       setLoading(false)
     }else{
@@ -233,7 +233,7 @@ if(zodValidation.success){
                    onSuccess={onTurnstileSuccess}
                    onError={onTurnstileError}    
                    onExpire={onTurnstileExpire} 
-                   options={{theme:"light"}}
+                  //  options={{theme:"light"}}
                  />
       </div>
         <Button className="w-full">{loading ? <Spinner className="size-5" /> : "Log In"}</Button>
