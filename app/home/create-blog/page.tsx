@@ -85,7 +85,7 @@ export default function CreateBlogPage() {
     if(blogImage){
       imageUrl = await uploadImage(blogImage)
       if(imageUrl === null){
-        setErrorMsg("Fehler beim hochladen des Bildes")
+        setErrorMsg("Error while uploading the picture")
         setLoading(false);
         return;
       }
@@ -138,13 +138,13 @@ export default function CreateBlogPage() {
     }
   };
 
-  const handleTitleBlur = () => {
-    localStorage.setItem("currentTitle", title);
-  };
+  // const handleTitleBlur = () => {
+  //   localStorage.setItem("currentTitle", title);
+  // };
 
-  const handleContentBlur = () => {
-    localStorage.setItem("currentContent", content);
-  };
+  // const handleContentBlur = () => {
+  //   localStorage.setItem("currentContent", content);
+  // };
 
   return (
       <Card className="h-full w-full border-0 bg-transparent shadow-none p-5">

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/lib/supabaseClient";
@@ -12,7 +13,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
-import { ThumbsUp, ArrowRight, Sparkles, X } from "lucide-react";
+import { ThumbsUp, ArrowRight, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Note } from "@/components/note";
 import { toast } from "sonner";
@@ -42,10 +43,10 @@ type BlogCategories = {
   name: string;
 };
 
-type Category = {
-  id: number;
-  category_name: string;
-};
+// type Category = {
+//   id: number;
+//   category_name: string;
+// };
 
 type Summary = {
   id?: string;
@@ -100,7 +101,7 @@ export default function Blog() {
         console.log(postsData);
 
         // Sort by likes count
-        let sortedData = postsData.sort((a, b) => {
+        const sortedData = postsData.sort((a, b) => {
           const likeA = a.likes?.[0]?.count ?? 0;
           const likeB = b.likes?.[0]?.count ?? 0;
           return likeB - likeA;
@@ -153,7 +154,7 @@ export default function Blog() {
       const data = await res.json();
       setSumData({ reply: data.reply, title: sumTitle, id: id });
     } catch (err) {
-      setErrorMsg("Network error or server unreachable");
+      setErrorMsg("Network error or server unreachable: " + err);
     } finally {
       setPromptLoading(false);
     }
@@ -189,7 +190,11 @@ export default function Blog() {
 
     setLikedPosts((prev) => {
       const next = new Set(prev);
-      hasLiked ? next.delete(post_id) : next.add(post_id);
+      if(hasLiked){
+        next.delete(post_id)
+      }else{
+        next.add(post_id)
+      }
       return next;
     });
 
@@ -221,7 +226,11 @@ export default function Blog() {
 
       setLikedPosts((prev) => {
         const next = new Set(prev);
-        hasLiked ? next.add(post_id) : next.delete(post_id);
+        if(hasLiked){
+          next.add(post_id)
+        }else{
+          next.delete(post_id)
+        }
         return next;
       });
     }
@@ -251,6 +260,7 @@ export default function Blog() {
       setEmpty(false);
     }
     setPosts(filteredPosts);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchIn, selectedCategories]);
 
   return (
@@ -336,31 +346,31 @@ export default function Blog() {
             className={!empty ? "grid grid-cols-1 md:grid-cols-2 gap-8" : ""}
           >
             {empty ? (
-              <Empty className="w-full">
-                <EmptyHeader>
-                  <EmptyTitle>No Posts Found</EmptyTitle>
-                  <EmptyDescription>
-                    We couldn't find any posts matching your search or selected
-                    categories.
-                  </EmptyDescription>
-                  <EmptyMedia>
-                    {/* Optional: Icon oder Bild */}
-                    <svg
-                      className="h-16 w-16 text-muted-foreground"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 17v-4h6v4m2 0H7a2 2 0 01-2-2V7a2 2 0 012-2h5l2 2h5a2 2 0 012 2v8a2 2 0 01-2 2z"
-                      />
-                    </svg>
-                  </EmptyMedia>
-                </EmptyHeader>
-              </Empty>
+  <Empty className="w-full">
+    <EmptyHeader>
+      <EmptyTitle>No Posts Found</EmptyTitle>
+      <EmptyDescription>
+        {/* eslint-disable-next-line react/no-unescaped-entities*/}
+        We couldn't find any posts matching your search or selected categories.
+      </EmptyDescription>
+      <EmptyMedia>
+        {/* Optional: Icon oder Bild */}
+        <svg
+          className="h-16 w-16 text-muted-foreground"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M9 17v-4h6v4m2 0H7a2 2 0 01-2-2V7a2 2 0 012-2h5l2 2h5a2 2 0 012 2v8a2 2 0 01-2 2z"
+          />
+        </svg>
+      </EmptyMedia>
+    </EmptyHeader>
+  </Empty>
             ) : (
               posts.map(
                 ({

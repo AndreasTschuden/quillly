@@ -108,7 +108,7 @@ export const Note = ({
   return (
     <>
       <div
-        // @ts-ignore
+        // @ts-expect-error styles
         style={{ "--geist-link-color": disabled ? "var(--ds-gray-700)" : linkColor[type] }}
         className={clsx(
           "flex grow items-center justify-between gap-3 rounded-md font-sans leading-6 selection:text-selection-text-color box-border border",

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useState } from "react";
@@ -26,17 +27,6 @@ import { Textarea } from "@/components/ui/textarea";
 
 type Props = {
   id: string;
-};
-
-type Session = {
-  session:{
-    user: {
-      id: string;
-      email: string;
-      app_metadata: { provider: string };
-      user_metadata: { avatar_url?: string };
-    };
-  };
 };
 
 const BlogInfo = ({ id }: Props) => {

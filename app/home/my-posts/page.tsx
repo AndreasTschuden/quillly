@@ -1,5 +1,6 @@
+/* eslint-disable @next/next/no-img-element */
+/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
-import { ArrowRight } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
@@ -7,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { Trash, SquarePen } from "lucide-react";
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -18,11 +18,9 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Accordion,
@@ -45,7 +43,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -53,19 +50,18 @@ import {
 import { Plus } from "lucide-react";
 import { fetchUserPosts, deletePost, type Post } from "../actions";
 
+// type Category = {
+//   id: number;
+//   category_name: string;
+// };
 
-type Category = {
-  id: number;
-  category_name: string;
-};
+// type CategoryPost = {
+//   categories: Category;
+// };
 
-type CategoryPost = {
-  categories: Category;
-};
-
-type User = {
-  username: string;
-};
+// type User = {
+//   username: string;
+// };
 
 export default function myPosts() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -117,7 +113,7 @@ export default function myPosts() {
       await deletePost(postId);
 
       // Update local state
-      let d = posts.filter((obj) => obj.id != postId);
+      const d = posts.filter((obj) => obj.id != postId);
       setPosts(d);
     } catch (error) {
       console.error(error);

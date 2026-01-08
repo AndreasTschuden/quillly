@@ -1,15 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React from "react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import { Value } from "@radix-ui/react-select";
 import { Spinner } from "@/components/ui/spinner";
 import {
   changePassword,
   changeUsername,
   changeEmail,
 } from "@/lib/Input-Validation";
-import { email, unknown } from "zod";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import AvatarUpload from "@/components/emptyAvatar";
@@ -58,7 +57,6 @@ type input = {
 
 const Profile = () => {
   const [session, setSession] = useState<session | null>(null);
-  const [user, setUser] = useState<unknown>(null);
   const [input, setInput] = useState<input>({       
     username: "",
         email: "",
@@ -101,10 +99,9 @@ const Profile = () => {
         .single();
 
       if (error) {
-        console.error("Fehler beim Abrufen des Users:", error.message);
+        console.error("Error durig the user call:", error.message);
         return;
       }
-      setUser(data);
       const { username, email, profile_picture } = data;
       console.log(profile_picture);
       setInput({
@@ -133,7 +130,7 @@ const Profile = () => {
 
   if(zodValidation.success){
 
-      const { data, error } = await supabase.auth.updateUser({
+      const { error }: { error: string} = await supabase.auth.updateUser({
         email: mail
       })
 
@@ -178,19 +175,21 @@ const Profile = () => {
                                     
       if (!signInError) {
 
-        const { data, error } = await supabase.auth.updateUser({
+        const { error } = await supabase.auth.updateUser({
         password: new_password,
       }); 
 
-      error
-        ? setErrorMsg((prev) => ({ ...prev, password: error.message }))
-        : toast("password updated succesfully", {
+      if(error){
+        setErrorMsg((prev) => ({ ...prev, password: error.message }))
+      }else{
+        toast("password updated succesfully", {
             description: "If anything didnt update yet, please reload the page",
             action: {
               label: "Close",
               onClick: () => {},
             },
-          });
+          })
+        };
 
       } else {
         setErrorMsg((prev) => ({ ...prev, password: "The current password is wrong" }))
@@ -249,7 +248,6 @@ const blob = await response.blob();
       cacheControl: "3600",
       upsert: false,
     });
-
   if(error){
   throw new Error("Couldnt upload current picture, try again later");
   }
@@ -265,17 +263,19 @@ const blob = await response.blob();
   throw new Error("Couldnt link uploaded picture to account, please try again later");
   }
 
-      error
-        ? setErrorMsg((prev) => ({ ...prev, profile_picture: error.message }))
-        : setInput(prev => ({...prev, profile_picture: publicURL.data.publicUrl}))  
+      if(error){
+        setErrorMsg((prev) => ({ ...prev, profile_picture: error.message }))
+      }else{
+         setInput(prev => ({...prev, profile_picture: publicURL.data.publicUrl}))  
           toast("Profile picture updated succesfully", {
             description: "If anything didnt update yet, please reload the page",
             action: {
               label: "Close",
               onClick: () => {},
             },
-          });
-        } catch(error: {message: string}){
+          })
+        };
+        } catch(error: any){
           setErrorMsg((prev) => ({ ...prev, profile_picture: error.message }))
         }
         }else{
@@ -294,15 +294,17 @@ const blob = await response.blob();
         .update({ username: username })
         .eq("id", session?.user?.id);
 
-      error
-        ? setErrorMsg((prev) => ({ ...prev, username: (error.message == `duplicate key value violates unique constraint "users_username_key"`) ? "Username already exists" : error.message }))
-        : toast("Username updated succesfully", {
+      if(error){
+        setErrorMsg((prev) => ({ ...prev, username: (error.message == `duplicate key value violates unique constraint "users_username_key"`) ? "Username already exists" : error.message }))
+        }else{
+        toast("Username updated succesfully", {
             description: "If anything didnt update yet, please reload the page",
             action: {
               label: "Close",
               onClick: () => {},
             },
-          });
+          })
+        };
     } else {
       setErrorMsg((prev) => ({
         ...prev,
@@ -481,18 +483,22 @@ const deleteAccount = async (id: string) => {
 
     setTimeout(async () => {                                      
       const { error } = await supabase.auth.signOut()
-      error && toast.error('Error signing out:' + error.message, {
+
+      if (error){
+      toast.error('Error signing out:' + error.message, {
                 description: error.toString(),
                 action: {
                   label: "Close",
                   onClick: () => {},
                 },
               });
-              router.push('/auth')
+      }else{
+        router.push('/auth')
+      }
 
     }, 5000)
 
-  } catch(error){
+  } catch(error: any){
 
       toast.error("Couldn't delete the user", {
           description: error.toString(),
