@@ -109,7 +109,7 @@ export function NavUser() {
               ) : (
                 <>
               <Avatar className="h-8 w-8 rounded-4xl">
-                <AvatarImage src={user?.profile_picture} alt={user?.username} />
+                <AvatarImage src={user?.profile_picture} alt={user?.username} className="object-cover"/>
                 <AvatarFallback className="rounded-lg">QI</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">

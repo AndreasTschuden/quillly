@@ -408,7 +408,7 @@ export default function Blog() {
                       <p className="flex flex-row gap-2 text-sm items-center">
                         <span className="text-muted-foreground">By</span>{" "}
                         <Avatar className="h-6 w-6">
-                          <AvatarImage src={users.profile_picture} />
+                          <AvatarImage src={users.profile_picture} className="object-cover"/>
                           <AvatarFallback>QI</AvatarFallback>
                         </Avatar>
                         <span>{users.username}</span>
