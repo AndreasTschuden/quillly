@@ -2,7 +2,9 @@
 
 import { db } from "@/src/db/index";
 import { posts, users, categoriesPosts, categories, comments } from "@/src/db/schema";
+import { profile } from "console";
 import { eq } from "drizzle-orm";
+import { desc } from "drizzle-orm";
 
 export type Post = {
   id: string;
@@ -26,6 +28,7 @@ export type Comment = {
   user_id: {
     username: string;
   };
+  profile_picture: string;
   created_at: string;
 };
 
@@ -40,7 +43,7 @@ export async function fetchPostById(postId: string): Promise<Post | null> {
         title: posts.title,
         content: posts.content,
         created_at: posts.createdAt,
-        picture: posts.picture,
+        picture: posts.picture || "",
         user_id: posts.userId,
         username: users.username,
       })
@@ -95,6 +98,7 @@ export async function fetchPostComments(postId: string): Promise<Comment[]> {
       .select({
         content: comments.content,
         user_id: users.username,
+        profile_picture: users.profilePicture,
         created_at: comments.createdAt,
         userId: comments.userId,
       })
@@ -107,6 +111,7 @@ export async function fetchPostComments(postId: string): Promise<Comment[]> {
       user_id: {
         username: c.user_id || "Unknown",
       },
+      profile_picture: c.profile_picture || "",
       created_at: c.created_at,
     }));
   } catch (error) {
@@ -135,23 +140,26 @@ export async function insertComment(
       .select({
         content: comments.content,
         user_id: users.username,
+        profile_picture: users.profilePicture,  
         created_at: comments.createdAt,
       })
       .from(comments)
       .where(eq(comments.postsId, postId))
       .leftJoin(users, eq(comments.userId, users.id))
-      .orderBy(comments.createdAt)
-      .limit(1);
+      .orderBy(desc(comments.createdAt))
+      .limit(1); 
 
     if (newComment.length === 0) {
       throw new Error("Comment not found after insertion");
     }
+    console.log("Newly inserted comment:", newComment[0]);
 
     return {
       content: newComment[0].content,
       user_id: {
         username: newComment[0].user_id || "Unknown",
       },
+      profile_picture: newComment[0].profile_picture || "",
       created_at: newComment[0].created_at,
     };
   } catch (error) {

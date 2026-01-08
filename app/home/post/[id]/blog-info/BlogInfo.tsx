@@ -22,6 +22,7 @@ import {
   type Post,
   type Comment,
 } from "./actions";
+import { Textarea } from "@/components/ui/textarea";
 
 type Props = {
   id: string;
@@ -88,7 +89,7 @@ const BlogInfo = ({ id }: Props) => {
 
   const handleComment = async () => {
     setCommentError("");
-    setCommentLoading(true);
+    setCommentLoading(true);  
 
     const validation = blogComment.safeParse({ text: ownComment });
     if (!validation.success) {
@@ -148,10 +149,10 @@ const BlogInfo = ({ id }: Props) => {
   return (
     <div className="flex flex-col gap-4 cursor-pointer md:col-span-2 mx-40 mt-5">
       <img
-        className="bg-muted rounded-md h-[25%]"
+        className="bg-muted rounded-md h-[25%] aspect-video object-cover w-full"
         src={
           post?.picture ||
-          "https://qysieporgklxkkddfuxs.supabase.co/storage/v1/object/public/blog_picture/NoImage.png"
+          "https://placehold.co/640x360?text=No+Image"
         }
         alt={post?.title}
       />
@@ -177,12 +178,12 @@ const BlogInfo = ({ id }: Props) => {
 
       <div className="mt-8 flex flex-col gap-4">
         {/* Kommentar schreiben */}
-        <div className="rounded-xl border bg-white p-6 shadow-sm">
+        <div className="rounded-xl border p-6 shadow-sm">
           <h3 className="text-xl font-semibold mb-4">Write a comment</h3>
-          <textarea
+          <Textarea
             id="content"
             placeholder="Write your comment..."
-            className="w-full min-h-[140px] p-4 text-base font-sans resize-none rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition"
+            className="w-full min-h-[140px] p-4 text-base font-sans resize-none rounded-lg border focus:outline-none focus:ring-2 shadow-sm transition"
             value={ownComment}
             onBlur={handleCommentBlur}
             onChange={(e) => setOwnComment(e.target.value)}
@@ -201,24 +202,24 @@ const BlogInfo = ({ id }: Props) => {
           {commentLoading && comments.length === 0 ? (
             <Spinner />
           ) : comments.length === 0 ? (
-            <p className="text-gray-500">No comments yet. Be the first!</p>
+            <p>No comments yet. Be the first!</p>
           ) : (
             <div className="space-y-4">
               {comments.map((comment, idx) => (
                 <div
                   key={idx}
-                  className="rounded-xl border bg-white p-4 shadow-sm flex gap-4"
+                  className="rounded-xl border  p-4 shadow-sm flex gap-4"
                 >
                   <Avatar className="h-10 w-10">
-                    <AvatarImage src={''  } />
+                    <AvatarImage src={comment.profile_picture} />
                     <AvatarFallback>QU</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col">
-                    <span className="font-medium text-sm text-gray-900">
+                    <span className="font-medium text-sm">
                       {comment.user_id.username}
                     </span>
-                    <p className="text-gray-700 mt-1">{comment.content}</p>
-                    <span className="text-xs text-gray-400 mt-2">
+                    <p className="mt-1">{comment.content}</p>
+                    <span className="text-xs  mt-2">
                       {makeDate(comment.created_at)}
                     </span>
                   </div>

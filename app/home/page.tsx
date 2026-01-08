@@ -29,6 +29,12 @@ import {
   toggleLike as toggleLikeAction,
   type Post,
 } from "./actions";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 type Summary = {
   id?: string;
@@ -242,65 +248,49 @@ export default function Blog() {
               technology.
             </p>
           </div>
-          {showSum && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-              <div className="relative max-w-[70%] min-w-[20%] rounded-xl border bg-white p-4 shadow-lg">
-                {promptLoading ? (
-                  <div className="flex flex-col items-center justify-center gap-2 text-gray-500">
-                    Summary is generating...
-                    <Spinner />
-                  </div>
-                ) : !errorMsg ? (
-                  <div className="flex flex-col gap-4">
-                    <h1 className="text-gray-800 font-bold">
-                      {sumData?.title}
-                    </h1>
-                    <div className="text-gray-800">{sumData?.reply}</div>
-                    <div className="flex">
-                      <Button
-                        variant="outline"
-                        className="self-end mr-2"
-                        onClick={() => {
-                          setSumData({});
-                          setShowSum(false);
-                        }}
-                      >
-                        Close
-                      </Button>
-                      <Button
-                        className=""
-                        variant="default"
-                        aria-label={`Mehr lesen zu ${sumData?.title}`}
-                        onClick={() => handleClick(sumData.id!)}
-                      >
-                        Read Blog
-                        <ArrowRight
-                          className="-me-1 ms-2 opacity-60 transition-transform group-hover:translate-x-0.5"
-                          size={16}
-                          strokeWidth={2}
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="justify-between flex items-center">
+          <Dialog open={showSum} onOpenChange={setShowSum}>
+            <DialogContent className="max-w-[70%] min-w-[20%] bg-background">
+              {promptLoading ? (
+                <div className="flex flex-col items-center justify-center gap-2">
+                  <span>Summary is generating...</span>
+                  <Spinner />
+                </div>
+              ) : !errorMsg ? (
+                <div className="flex flex-col gap-4">
+
+                  <DialogHeader>
+                    <DialogTitle>{sumData?.title}</DialogTitle>
+                  </DialogHeader >
+
+
+                  <div>{sumData?.reply}</div>
+
+                  <div className="flex justify-end gap-2">
                     <Button
-                      variant="outline"
-                      className="mr-2"
-                      onClick={() => {
-                        setSumData({});
-                        setShowSum(false);
-                      }}
+                      aria-label={`Mehr lesen zu ${sumData?.title}`}
+                      onClick={() => handleClick(sumData.id!)}
                     >
-                      Close
+                      Read Blog
+                      <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
-                    <Note type="error">{errorMsg}</Note>
                   </div>
-                )}
-              </div>
-            </div>
-          )}
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setSumData({});
+                      setShowSum(false);
+                    }}
+                  >
+                    Close
+                  </Button>
+                  <Note type="error">{errorMsg}</Note>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
           <div className="grid p-4 md:grid-cols-2 lg:grid-cols-3 z-10">
             {posts.map(
               ({

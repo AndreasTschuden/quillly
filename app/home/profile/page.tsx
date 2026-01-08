@@ -521,16 +521,16 @@ const deleteAccount = async (id: string) => {
           {(session?.user.app_metadata.provider=='email') ? 
             <>
             <AvatarUpload key={input.profile_picture} picture={input.profile_picture} setProfilePicture={setProfilePicture} showAvatarRemove={showAvatarRemove}/>
-            <button
+            <Button
               onClick={() => changeAvatar(profilePicture)}
-              className="w-full rounded-md bg-black px-4 py-2 text-sm my-1 font-medium text-white hover:bg-gray-800"
-            > upload picture</button>
+              className="w-full rounded-md px-4 py-2 text-sm my-1 font-medium "
+            > upload picture</Button>
             <form onSubmit={(event) => removeAvatar(event)}>
-              <button
+              <Button
               type="submit"
-              className="w-full rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+              className="w-full rounded-md px-4 py-2 text-sm font-medium"
               > remove picture
-              </button>
+              </Button>
             </form>
             {errorMsg.profile_picture !== "" && (
               <p className="text-sm text-red-500">{errorMsg.profile_picture}</p>
@@ -557,12 +557,12 @@ const deleteAccount = async (id: string) => {
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
               placeholder="Username"
             />
-            <button
+            <Button
               type="submit"
-              className="w-full rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+              className="w-full rounded-md px-4 py-2 text-sm font-medium"
             >
               Change username
-            </button>
+            </Button>
             {errorMsg.username !== "" && (
               <p className="text-sm text-red-500">{errorMsg.username}</p>
             )}
@@ -607,12 +607,12 @@ const deleteAccount = async (id: string) => {
               }
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
             />
-            <button
+            <Button
               type="submit"
-              className="w-full rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+              className="w-full rounded-md  px-4 py-2 text-sm font-medium "
             >
               Change password
-            </button>
+            </Button>
             {errorMsg.password !== "" && (
               <p className="text-sm text-red-500">{errorMsg.password}</p>
             )}
@@ -630,10 +630,10 @@ const deleteAccount = async (id: string) => {
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
               placeholder="Email"
             />
-            <button
+            <Button
               type="submit"
-              className="w-full rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
-            >change Email</button>
+              className="w-full rounded-md px-4 py-2 text-sm font-medium"
+            >change Email</Button>
             {errorMsg.email !== "" && (
               <p className="text-sm text-red-500">{errorMsg.email}</p>
             )}

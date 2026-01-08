@@ -25,6 +25,12 @@ import {
   toggleLike as toggleLikeAction,
   type Post,
 } from "../actions";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export const selectItems = blogCategories.map((category) => ({
   key: category,
@@ -90,7 +96,7 @@ export default function Blog() {
         } = await supabase.auth.getUser();
 
         // Fetch all posts using Drizzle
-        const postsData = await fetchAllPosts();  
+        const postsData = await fetchAllPosts();
         console.log(postsData);
 
         // Sort by likes count
@@ -264,65 +270,48 @@ export default function Blog() {
         </Empty>
       ) : (
         <div className="container mx-auto flex flex-col gap-14 p-5">
-          {showSum && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-              <div className="relative max-w-[70%] min-w-[20%] rounded-xl border bg-white p-4 shadow-lg">
-                {promptLoading ? (
-                  <div className="flex flex-col items-center justify-center gap-2 text-gray-500">
-                    Summary is generating...
-                    <Spinner />
-                  </div>
-                ) : !errorMsg ? (
-                  <div className="flex flex-col gap-4">
-                    <h1 className="text-gray-800 font-bold">
-                      {sumData?.title}
-                    </h1>
-                    <div className="text-gray-800">{sumData?.reply}</div>
-                    <div className="flex">
-                      <Button
-                        variant="outline"
-                        className="self-end mr-2"
-                        onClick={() => {
-                          setSumData({});
-                          setShowSum(false);
-                        }}
-                      >
-                        Close
-                      </Button>
-                      <Button
-                        className=""
-                        variant="default"
-                        aria-label={`Mehr lesen zu ${sumData?.title}`}
-                        onClick={() => handleClick(sumData.id!)}
-                      >
-                        Read Blog
-                        <ArrowRight
-                          className="-me-1 ms-2 opacity-60 transition-transform group-hover:translate-x-0.5"
-                          size={16}
-                          strokeWidth={2}
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="justify-between flex items-center">
-                    <Button
-                      variant="outline"
-                      className="mr-2"
-                      onClick={() => {
-                        setSumData({});
-                        setShowSum(false);
-                      }}
-                    >
-                      Close
-                    </Button>
-                    <Note type="error">{errorMsg}</Note>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+         <Dialog open={showSum} onOpenChange={setShowSum}>
+  <DialogContent className="max-w-[70%] min-w-[20%] bg-background">
+    {promptLoading ? (
+      <div className="flex flex-col items-center justify-center gap-2">
+        <span>Summary is generating...</span>
+        <Spinner />
+      </div>
+    ) : !errorMsg ? (
+      <div className="flex flex-col gap-4">
+        <DialogHeader>
+          <DialogTitle>{sumData?.title}</DialogTitle>
+        </DialogHeader>
+
+        <div>{sumData?.reply}</div>
+
+        <div className="flex justify-end gap-2">
+
+          <Button
+            aria-label={`Mehr lesen zu ${sumData?.title}`}
+            onClick={() => handleClick(sumData.id!)}
+          >
+            Read Blog
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    ) : (
+      <div className="flex items-center justify-between gap-4">
+        <Button
+          variant="outline"
+          onClick={() => {
+            setSumData({});
+            setShowSum(false);
+          }}
+        >
+          Close
+        </Button>
+        <Note type="error">{errorMsg}</Note>
+      </div>
+    )}
+  </DialogContent>
+</Dialog>
           <h1 className="text-5xl font-bold text-center">Discover</h1>
           <div className="w-full p-4">
             <div className="gap-2">
@@ -343,32 +332,35 @@ export default function Blog() {
               }}
             />
           </div>
-          <div className={!empty ? "grid grid-cols-1 md:grid-cols-2 gap-8" : "" }>
+          <div
+            className={!empty ? "grid grid-cols-1 md:grid-cols-2 gap-8" : ""}
+          >
             {empty ? (
-  <Empty className="w-full">
-    <EmptyHeader>
-      <EmptyTitle>No Posts Found</EmptyTitle>
-      <EmptyDescription>
-        We couldn't find any posts matching your search or selected categories.
-      </EmptyDescription>
-      <EmptyMedia>
-        {/* Optional: Icon oder Bild */}
-        <svg
-          className="h-16 w-16 text-muted-foreground"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 17v-4h6v4m2 0H7a2 2 0 01-2-2V7a2 2 0 012-2h5l2 2h5a2 2 0 012 2v8a2 2 0 01-2 2z"
-          />
-        </svg>
-      </EmptyMedia>
-    </EmptyHeader>
-  </Empty>
+              <Empty className="w-full">
+                <EmptyHeader>
+                  <EmptyTitle>No Posts Found</EmptyTitle>
+                  <EmptyDescription>
+                    We couldn't find any posts matching your search or selected
+                    categories.
+                  </EmptyDescription>
+                  <EmptyMedia>
+                    {/* Optional: Icon oder Bild */}
+                    <svg
+                      className="h-16 w-16 text-muted-foreground"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 17v-4h6v4m2 0H7a2 2 0 01-2-2V7a2 2 0 012-2h5l2 2h5a2 2 0 012 2v8a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                  </EmptyMedia>
+                </EmptyHeader>
+              </Empty>
             ) : (
               posts.map(
                 ({
@@ -394,11 +386,7 @@ export default function Blog() {
                       />
                     ) : (
                       <img
-                        src={`data:image/svg+xml;utf8,
-                      <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>
-                        <rect width='100%' height='100%' fill='%23e5e7eb'/>
-                        <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
-                      </svg>`}
+                        src={`https://placehold.co/640x360?text=No+Image`}
                         alt="No Image uploaded"
                         className="bg-gray-200 radius-picture aspect-video w-full h-full"
                       />
@@ -454,7 +442,7 @@ export default function Blog() {
                           </span>
                         </Button>
 
-                        <div className="inline-flex rounded-3xl overflow-hidden shadow border border-gray-300">
+                        <div className="inline-flex rounded-3xl overflow-hidden shadow borde">
                           <Button
                             className="flex items-center px-4 py-2 rounded-none rounded-l-3xl"
                             variant="outline"
@@ -470,7 +458,7 @@ export default function Blog() {
                             Summarize
                           </Button>
 
-                          <div className="w-px bg-gray-300" />
+                          <div />
 
                           <Button
                             className="flex items-center px-4 py-2 rounded-none rounded-r-3xl"
