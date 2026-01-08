@@ -65,14 +65,14 @@ export function SignupForm({
       setFormError(""); // Fehler entfernen, falls vorher einer da war
     }, []);
    
-    const onTurnstileError = useCallback(() => {
-      setFormError("Sicherheitsprüfung fehlgeschlagen. Bitte Seite neu laden.");
-    }, []);
-   
-    const onTurnstileExpire = useCallback(() => {
-      setTurnstileToken("");
-      setFormError("Sicherheitsprüfung abgelaufen. Bitte erneut bestätigen.");
-    }, []);
+  const onTurnstileError = useCallback(() => {
+    setFormError("Captcha failed. Please reload the page.");
+  }, []);
+ 
+  const onTurnstileExpire = useCallback(() => {
+    setTurnstileToken("");
+    setFormError("Captcha timed out. Please reload the page.");
+  }, []);
   const [status, setStatus] = useState<CriteriaStatus>({
     minLength: false,
     hasUppercase: false,

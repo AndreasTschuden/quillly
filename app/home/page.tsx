@@ -1,8 +1,7 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/lib/supabaseClient";
-import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -76,7 +75,7 @@ export default function Blog() {
         const postsData = await fetchAllPosts();
 
         // Sort by likes count
-        let sortedData = postsData.sort((a, b) => {
+        const sortedData = postsData.sort((a, b) => {
           const likeA = a.likes?.[0]?.count ?? 0;
           const likeB = b.likes?.[0]?.count ?? 0;
           return likeB - likeA;
@@ -128,7 +127,7 @@ export default function Blog() {
       const data = await res.json();
       setSumData({ reply: data.reply, title: sumTitle, id: id });
     } catch (err) {
-      setErrorMsg("Network error or server unreachable");
+      setErrorMsg("Network error or server unreachable: " + err);
     } finally {
       setPromptLoading(false);
     }
@@ -164,7 +163,10 @@ export default function Blog() {
 
     setLikedPosts((prev) => {
       const next = new Set(prev);
-      hasLiked ? next.delete(post_id) : next.add(post_id);
+      if(hasLiked)
+        {next.delete(post_id)}
+      else
+        {next.add(post_id)}
       return next;
     });
 
@@ -196,7 +198,11 @@ export default function Blog() {
 
       setLikedPosts((prev) => {
         const next = new Set(prev);
-        hasLiked ? next.add(post_id) : next.delete(post_id);
+        if(hasLiked){
+          next.add(post_id)
+        }else{
+          next.delete(post_id)
+        }
         return next;
       });
     }
@@ -238,8 +244,7 @@ export default function Blog() {
               Blog Section
             </h1>
             <p className="text-muted-foreground text-base">
-              Explore the latest trends and insights in the world of design and
-              technology.
+              Explore the latest trends and insights of your fellow people.
             </p>
           </div>
           {showSum && (

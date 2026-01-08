@@ -21,6 +21,7 @@ export const users = pgTable("users", {
 export const categories = pgTable("categories", {
 	id: bigserial({ mode: "bigint" }).primaryKey().notNull(),
 	categoryName: varchar("category_name").notNull(),
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 }, (table) => [
 	pgPolicy("Enable read access for all users", { as: "permissive", for: "select", to: ["public"], using: sql`true` }),
 ]);

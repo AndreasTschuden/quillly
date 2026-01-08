@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { changePassword } from "@/lib/Input-Validation";
 import { supabase } from "@/lib/supabaseClient";
 import { toast } from "sonner";
+import { Spinner } from "@/components/spinner-1";
 
     type input = {
         new_password: string,
@@ -27,8 +28,8 @@ export default function ResetPassword () {
 
     const [loading, setLoading] = useState(true);
     const [session, setSession] = useState<session | null>(null);
-    const [errorMsg, setErrorMsg] = useState(null);
-    const [isRecovery,setIsRecovery] = useState(true);  /* should be false */
+    const [errorMsg, setErrorMsg] = useState("");
+    // const [isRecovery,setIsRecovery] = useState(true);  /* should be false */
     
     const [input, setInput] = useState<input>({
         new_password: "",
@@ -42,6 +43,7 @@ useEffect(() => {
         console.log(event)
     // if (event === 'PASSWORD_RECOVERY') {
         setSession(session)
+        setLoading(false)
     //     setIsRecovery(true)
     // }
     })
@@ -66,19 +68,21 @@ useEffect(() => {
 
     if (zodValidation.success) {
                        
-        const { data, error } = await supabase.auth.updateUser({
+        const { error }: {error: {message: string}} = await supabase.auth.updateUser({
         password: new_password,
       }); 
 
-      error
-        ? setErrorMsg(error.message)
-        : toast("password updated succesfully", {
+      if(error){
+        setErrorMsg(error.message)
+      }else{
+         toast("password updated succesfully", {
             description: "If anything didnt update yet, please reload the page",
             action: {
               label: "Close",
               onClick: () => {},
             },
-          });
+          })
+      };
 
     } else {
       setLoading(false);
@@ -88,7 +92,9 @@ useEffect(() => {
     
     return(
     <>
-      {(isRecovery && (session?.user.app_metadata.provider=='email')) ? 
+      {(/*isRecovery &&*/ (session?.user.app_metadata.provider=='email')) ? 
+        <>
+        {!loading ? (
         <form
             onSubmit={(event) =>
               updatePassword(event, input.new_password, input.confirm_password)
@@ -126,6 +132,8 @@ useEffect(() => {
               <p className="text-sm text-red-500">{errorMsg}</p>
             )}
           </form>
+          ): <Spinner/>}
+        </>
         : <p style={{color: "red"}}>You need to access this site through the reset password Email</p>}
     </>
     )

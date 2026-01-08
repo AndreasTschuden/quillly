@@ -13,7 +13,7 @@ import { Chrome } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { signInUser } from '@/lib/Input-Validation';
 import { Note } from "@/components/note";
-import { Turnstile, TurnstileTheme } from "@marsidev/react-turnstile";
+import { Turnstile } from "@marsidev/react-turnstile";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,12 +51,12 @@ export function LoginForm({ containerVariants, itemVariants, switchToSignup }: L
   }, []);
  
   const onTurnstileError = useCallback(() => {
-    setFormError("Sicherheitsprüfung fehlgeschlagen. Bitte Seite neu laden.");
+    setFormError("Captcha failed. Please reload the page.");
   }, []);
  
   const onTurnstileExpire = useCallback(() => {
     setTurnstileToken("");
-    setFormError("Sicherheitsprüfung abgelaufen. Bitte erneut bestätigen.");
+    setFormError("Captcha timed out. Please reload the page.");
   }, []);
 
     const handleAuthError = (error:string) => {
@@ -124,7 +124,7 @@ const handleForgotPassword = async (email: string,) => {
 const zodValidation = changeEmail.safeParse({email})
 
 if(zodValidation.success){
-  const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
   redirectTo: 'http://localhost:3000/home/profile/reset-password',
 })
 

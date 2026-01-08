@@ -198,6 +198,7 @@ export function ReplyCard({ data, ...props }: ReplyCardProps) {
 interface CommentFormProps {
 	currentUser: User;
 	commentId?: string;
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	setData: (data: any) => void;
 }
 

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 import { useState, useEffect, use } from "react";
 import { supabase } from "@/lib/supabaseClient";
@@ -30,8 +31,8 @@ import { blogCategories } from "@/lib/blogCategories";
 
 type params = Promise<{ id: string }>;
 
-const fixedWidth = "w-[100%]"
-const fixedHeight = "h-64"       
+// const fixedWidth = "w-[100%]"
+// const fixedHeight = "h-64"       
 
 export default function EditBlog({ params }: { params: params }) {
 
@@ -76,7 +77,7 @@ export default function EditBlog({ params }: { params: params }) {
     };
 
     fetchPost(parameters.id);
-  }, []);
+  }, [parameters.id]);
 
   const handleUpdate = async () => {
     setLoading(true);

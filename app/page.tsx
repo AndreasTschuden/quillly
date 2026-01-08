@@ -1,13 +1,10 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
 import { FinancialHero } from "@/components/ui/hero-section";
 
 // Demo component adapted for a Blog Post page with posting capability
 const BlogPostHeroDemo = () => {
-
-  const router = useRouter();
 
   return (
     <div className="w-full bg-background flex justify-center items-center px-6 py-16">

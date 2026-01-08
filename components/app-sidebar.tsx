@@ -8,18 +8,14 @@ import {
   IconFileAi,
   IconFileDescription,
   IconFileWord,
-  IconFolder,
   IconHelp,
   IconInnerShadowTop,
   IconListDetails,
   IconReport,
-  IconSearch,
   IconSettings,
-  IconUsers,
 } from "@tabler/icons-react"
 import Link from "next/link"
-
-import { NavDocuments } from "@/components/nav-documents"
+import { Feather } from "lucide-react"
 import { NavMain } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
 import { NavUser } from "@/components/nav-user"
@@ -142,7 +138,7 @@ export function AppSidebar({...props }) {
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <Link href="/home">
-                <IconInnerShadowTop className="!size-5" />
+                <Feather className="!size-5"/>
                 <span className="text-base font-semibold">Quillly</span>
               </Link>
             </SidebarMenuButton>
