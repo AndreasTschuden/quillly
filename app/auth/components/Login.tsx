@@ -210,7 +210,7 @@ if(zodValidation.success){
                                       Cancel
                                     </AlertDialogCancel>
                                     <AlertDialogAction
-                                      className="bg-blue-500 hover:bg-blue-800"
+                                      
                                       type="submit"
                                       onClick={() => handleForgotPassword(resetEmail)}
                                     >
