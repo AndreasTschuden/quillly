@@ -3,7 +3,6 @@
 
 import { db } from "@/src/db/index";
 import { posts, users, categoriesPosts, categories, comments } from "@/src/db/schema";
-import { profile } from "console";
 import { eq } from "drizzle-orm";
 import { desc } from "drizzle-orm";
 

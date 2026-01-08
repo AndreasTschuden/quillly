@@ -5,7 +5,6 @@ import { supabase } from "@/lib/supabaseClient";
 import { db } from "@/src/db/index";
 import { posts, likes, users, categoriesPosts, categories, comments } from "@/src/db/schema";
 import { eq, and } from "drizzle-orm";
-import { de } from "zod/v4/locales";
 
 export type Post = {
   id: string;
