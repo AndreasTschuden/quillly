@@ -1,9 +1,10 @@
 "use server";
 
+import { supabase } from "@/lib/supabaseClient";
 import { db } from "@/src/db/index";
 import { posts, likes, users, categoriesPosts, categories, comments } from "@/src/db/schema";
-import { profile } from "console";
 import { eq, and } from "drizzle-orm";
+import { de } from "zod/v4/locales";
 
 export type Post = {
   id: string;
@@ -245,21 +246,50 @@ export async function fetchUserPosts(userId: string): Promise<Post[]> {
 }
 
 /**
- * Delete a post and its related data
+ * Delete a post and its related data, including the associated image
  */
 export async function deletePost(postId: string): Promise<void> {
   try {
-    // Delete categories_posts entries
+    // Fetch the post to get the picture URL
+    const postData: { picture: string | null }[] = await db
+      .select({
+        picture: posts.picture,
+      })
+      .from(posts)
+      .where(eq(posts.id, postId))
+      .limit(1);
+
+    // Delete all related data in order
     await db.delete(categoriesPosts).where(eq(categoriesPosts.postsId, postId));
-
-    // Delete comments
     await db.delete(comments).where(eq(comments.postsId, postId));
-
-    // Delete likes
     await db.delete(likes).where(eq(likes.postsId, postId));
-
-    // Delete the post
     await db.delete(posts).where(eq(posts.id, postId));
+
+    if (postData.length > 0 && postData[0].picture) {
+      try {
+        const picturePath = postData[0].picture;
+        
+
+      
+        const filePathIndex = picturePath.indexOf("blog_picture/");
+        if (filePathIndex !== -1) {
+          const fileName = picturePath.substring(filePathIndex + 13); 
+          
+          const { error } = await supabase
+            .storage
+            .from("blog_picture")
+            .remove([fileName]);
+
+          if (error) {
+            console.error("Error deleting image from storage:", error);
+          } else {
+            console.log(`Image deleted successfully: ${fileName}`);
+          }
+        }
+      } catch (storageError) {
+        console.error("Error during image deletion:", storageError);
+      }
+    }
   } catch (error) {
     console.error("Error deleting post:", error);
     throw error;

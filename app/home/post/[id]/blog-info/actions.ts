@@ -14,6 +14,7 @@ export type Post = {
   picture: string | null;
   users: {
     username: string;
+    profile_picture: string;
   };
   categories_posts: Array<{
     categories: {
@@ -46,6 +47,7 @@ export async function fetchPostById(postId: string): Promise<Post | null> {
         picture: posts.picture || "",
         user_id: posts.userId,
         username: users.username,
+        profile_picture: users.profilePicture,
       })
       .from(posts)
       .where(eq(posts.id, postId))
@@ -75,6 +77,7 @@ export async function fetchPostById(postId: string): Promise<Post | null> {
       picture: post.picture,
       users: {
         username: post.username || "Unknown",
+        profile_picture: post.profile_picture || "",
       },
       categories_posts: categoryPostsData.map((cp: any) => ({
         categories: {

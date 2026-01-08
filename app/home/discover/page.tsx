@@ -399,7 +399,7 @@ export default function Blog() {
                         <span className="text-muted-foreground">By</span>{" "}
                         <Avatar className="h-6 w-6">
                           <AvatarImage src={users.profile_picture} />
-                          <AvatarFallback>CN</AvatarFallback>
+                          <AvatarFallback>QI</AvatarFallback>
                         </Avatar>
                         <span>{users.username}</span>
                         <span className="text-gray-300">

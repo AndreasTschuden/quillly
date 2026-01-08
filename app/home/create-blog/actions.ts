@@ -33,6 +33,7 @@ export async function insertPost(
       throw new Error("Post not created");
     }
 
+
     return { id: result[0].id };
   } catch (error) {
     console.error("Error inserting post:", error);
