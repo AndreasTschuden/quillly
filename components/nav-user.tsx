@@ -26,7 +26,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { LogOut } from "lucide-react"
-import { supabase } from "@/lib/supabaseClient"
+import { supabase } from "@/lib/supabaseClient";
 import { Skeleton } from "./ui/skeleton"
 import { useState , useEffect} from 'react';
 
@@ -109,8 +109,8 @@ export function NavUser() {
               ) : (
                 <>
               <Avatar className="h-8 w-8 rounded-4xl">
-                <AvatarImage src={user?.profile_picture} alt={user?.username} />
-                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                <AvatarImage src={user?.profile_picture} alt={user?.username} className="object-cover"/>
+                <AvatarFallback className="rounded-lg">QI</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">{user?.username}</span>
@@ -144,7 +144,7 @@ export function NavUser() {
                 <>
               <Avatar className="h-8 w-8 rounded-4xl">
                 <AvatarImage src={user?.profile_picture} alt={user?.username} />
-                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                <AvatarFallback className="rounded-lg">QI</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">{user?.username}</span>

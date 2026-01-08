@@ -84,11 +84,7 @@ export default function myPosts() {
         setActiveImage(
           userPostsData[0]?.picture
             ? userPostsData[0].picture
-            : `data:image/svg+xml;utf8,
-                      <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>
-                        <rect width='100%' height='100%' fill='%23e5e7eb'/>
-                        <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
-                      </svg>`
+            : `https://placehold.co/640x360?text=No+Image`
         );
         setPosts(userPostsData);
         setLoading(false);
@@ -230,7 +226,7 @@ export default function myPosts() {
                                 </AlertDialogContent>
                               </AlertDialog>
                               <Button
-                                className="bg-blue-500 hover:bg-blue-800"
+                                className="bg-blue-500 hover:bg-blue-800 text-white"
                                 onClick={() => handleClick(post.id)}
                               >
                                 <SquarePen className="h-4" />
@@ -248,11 +244,7 @@ export default function myPosts() {
                     />
                   ) : (
                     <img
-                      src={`data:image/svg+xml;utf8,
-                      <svg xmlns='http://www.w3.org/2000/svg' width='400' height='225'>
-                        <rect width='100%' height='100%' fill='%23e5e7eb'/>
-                        <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
-                      </svg>`}
+                      src="https://placehold.co/640x360?text=No+Image"
                       alt="No Image uploaded"
                       className="bg-gray-200 aspect-video w-full h-full"
                     />
@@ -291,11 +283,7 @@ export default function myPosts() {
                                 setActiveImage(
                                   post.picture
                                     ? post.picture
-                                    : `data:image/svg+xml;utf8,
-                      <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>
-                        <rect width='100%' height='100%' fill='%23e5e7eb'/>
-                        <text x='50%' y='50%' font-size='20' text-anchor='middle' fill='%239ca3af' dy='.3em'>No Image uploaded</text>
-                      </svg>`
+                                    : `https://placehold.co/640x360?text=No+Image`
                                 );
                                 setActiveTabId(post.id);
                               }}
@@ -359,7 +347,7 @@ export default function myPosts() {
                                 </AlertDialog>
 
                                 <Button
-                                  className="bg-blue-500 hover:bg-blue-800"
+                                  className="bg-blue-500 hover:bg-blue-800 text-white"
                                   onClick={() => handleClick(post.id)}
                                 >
                                   <SquarePen className="h-4" />
@@ -439,7 +427,7 @@ export default function myPosts() {
                           </TableCell>
                           <TableCell>
                             <Button
-                              className="bg-blue-500 hover:bg-blue-800"
+                              className="bg-blue-500 hover:bg-blue-800 text-white"
                               onClick={() => handleClick(post.id)}
                             >
                               <SquarePen className="h-4" />
