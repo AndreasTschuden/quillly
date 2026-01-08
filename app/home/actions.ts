@@ -1,8 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 
 import { db } from "@/src/db/index";
 import { posts, likes, users, categoriesPosts, categories, comments } from "@/src/db/schema";
-import { profile } from "console";
 import { eq, and } from "drizzle-orm";
 
 export type Post = {

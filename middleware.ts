@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 
 export async function middleware(request: NextRequest) {
 
-  const { pathname, searchParams } = request.nextUrl
+  const { pathname } = request.nextUrl
 
   const code = request.nextUrl.searchParams.get('code')
 

@@ -1,8 +1,6 @@
 "use client"
 import {
-  IconCreditCard,
   IconDotsVertical,
-  IconLogout,
   IconNotification,
   IconUserCircle,
 } from "@tabler/icons-react"
@@ -39,9 +37,22 @@ type User = {
   profile_picture?: string;
 };
 
+type session = {
+  user: {
+    app_metadata:{
+      provider: string
+    },
+    user_metadata:{
+      avatar_url: string
+    },
+    id: string,
+    email: string
+  }
+}
+
 export function NavUser() {
   const { isMobile } = useSidebar()
-  const [session, setSession] = useState<unknown>(null);
+  const [session, setSession] = useState<session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -64,7 +75,7 @@ export function NavUser() {
         .single();
 
       if (error) {
-        console.error('Fehler beim Abrufen des Users:', error.message);
+        console.error('Error during the user call:', error.message);
         return;
       }
       console.log('Abgerufener User:', data);
@@ -175,8 +186,10 @@ export function NavUser() {
                 <div className="flex items-center gap-2 w-full" onClick={async() => {
                                       setUser(null)
                                       const { error } = await supabase.auth.signOut()
-                                      error ? "" : router.push('/auth')
-                                      error && console.error('Error signing out:', error.message);
+                                      if(error){
+                                        router.push('/auth')
+                                        console.error('Error signing out:', error.message)
+                                      }
                                       setLoading(true);
               }}>
               <LogOut className="text-red-500"/>

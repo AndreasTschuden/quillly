@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 'use client';
 
 import { useState, useEffect, Dispatch, SetStateAction } from 'react';
@@ -71,16 +72,19 @@ export default function  AvatarUpload({
     const blob = await response.blob();
   setcurrentFile((picture=="") ? files[0] : blob);
   setpreviewUrl((picture=="") ? currentFile?.preview || defaultAvatar : picture);
-  (picture!="") && setShowRemove(false);
+  if(picture!=""){
+    setShowRemove(false)
+  }
   }
 
   fetchPic();
 
+ // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [])
 
   const [
     { files, isDragging, errors },
-    { removeFile, handleDragEnter, handleDragLeave, handleDragOver, handleDrop, openFileDialog, getInputProps },
+    { openFileDialog, getInputProps },
   ] = useFileUpload({
   maxFiles: 1,
   maxSize,
