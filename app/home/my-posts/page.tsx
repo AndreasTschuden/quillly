@@ -139,7 +139,7 @@ export default function myPosts() {
       <CardHeader>
         <CardTitle>No Blog Posts Yet</CardTitle>
         <CardDescription>
-          Du hast noch keine Blog-Beiträge erstellt. Jetzt ist ein guter Zeitpunkt loszulegen!
+          You haven't published any blogs yet. Now is a good time to start!
         </CardDescription>
       </CardHeader>
       <CardContent className="flex justify-center mt-4">

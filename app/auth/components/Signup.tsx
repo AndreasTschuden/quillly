@@ -333,7 +333,7 @@ export function SignupForm({
                       status.noTripleRepeat ? "text-green-600" : "text-gray-500"
                     }
                   >
-                    No three identical characters in a row
+                    No two identical characters in a row
                   </span>
                 </li>
               </ul>
