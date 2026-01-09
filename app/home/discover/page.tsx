@@ -32,7 +32,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
 export const selectItems = blogCategories.map((category) => ({
   key: category,
   name: category,
@@ -280,8 +279,12 @@ export default function Blog() {
         </Empty>
       ) : (
         <div className="container mx-auto flex flex-col gap-14 p-5">
-         <Dialog open={showSum} onOpenChange={setShowSum}>
+ <Dialog open={showSum} onOpenChange={setShowSum}>
   <DialogContent className="max-w-[70%] min-w-[20%] bg-background">
+    <DialogHeader>
+      <DialogTitle>{sumData?.title}</DialogTitle>
+    </DialogHeader>
+
     {promptLoading ? (
       <div className="flex flex-col items-center justify-center gap-2">
         <span>Summary is generating...</span>
@@ -289,14 +292,9 @@ export default function Blog() {
       </div>
     ) : !errorMsg ? (
       <div className="flex flex-col gap-4">
-        <DialogHeader>
-          <DialogTitle>{sumData?.title}</DialogTitle>
-        </DialogHeader>
-
         <div>{sumData?.reply}</div>
 
         <div className="flex justify-end gap-2">
-
           <Button
             aria-label={`Mehr lesen zu ${sumData?.title}`}
             onClick={() => handleClick(sumData.id!)}

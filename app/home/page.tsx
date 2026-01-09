@@ -253,49 +253,47 @@ export default function Blog() {
               Explore the latest trends and insights of your fellow people.
             </p>
           </div>
-          <Dialog open={showSum} onOpenChange={setShowSum}>
-            <DialogContent className="max-w-[70%] min-w-[20%] bg-background">
-              {promptLoading ? (
-                <div className="flex flex-col items-center justify-center gap-2">
-                  <span>Summary is generating...</span>
-                  <Spinner />
-                </div>
-              ) : !errorMsg ? (
-                <div className="flex flex-col gap-4">
+         <Dialog open={showSum} onOpenChange={setShowSum}>
+  <DialogContent className="max-w-[70%] min-w-[20%] bg-background">
+    <DialogHeader>
+      <DialogTitle>{sumData?.title}</DialogTitle>
+    </DialogHeader>
 
-                  <DialogHeader>
-                    <DialogTitle>{sumData?.title}</DialogTitle>
-                  </DialogHeader >
+    {promptLoading ? (
+      <div className="flex flex-col items-center justify-center gap-2">
+        <span>Summary is generating...</span>
+        <Spinner />
+      </div>
+    ) : !errorMsg ? (
+      <div className="flex flex-col gap-4">
+        <div>{sumData?.reply}</div>
 
-
-                  <div>{sumData?.reply}</div>
-
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      aria-label={`Mehr lesen zu ${sumData?.title}`}
-                      onClick={() => handleClick(sumData.id!)}
-                    >
-                      Read Blog
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-4">
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setSumData({});
-                      setShowSum(false);
-                    }}
-                  >
-                    Close
-                  </Button>
-                  <Note type="error">{errorMsg}</Note>
-                </div>
-              )}
-            </DialogContent>
-          </Dialog>
+        <div className="flex justify-end gap-2">
+          <Button
+            aria-label={`Mehr lesen zu ${sumData?.title}`}
+            onClick={() => handleClick(sumData.id!)}
+          >
+            Read Blog
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    ) : (
+      <div className="flex items-center justify-between gap-4">
+        <Button
+          variant="outline"
+          onClick={() => {
+            setSumData({});
+            setShowSum(false);
+          }}
+        >
+          Close
+        </Button>
+        <Note type="error">{errorMsg}</Note>
+      </div>
+    )}
+  </DialogContent>
+</Dialog>
           <div className="grid p-4 md:grid-cols-2 lg:grid-cols-3 z-10">
             {posts.map(
               ({
